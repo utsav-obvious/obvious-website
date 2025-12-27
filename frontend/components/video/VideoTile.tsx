@@ -158,16 +158,18 @@ export const VideoTile = React.memo<VideoTileProps>(
       width: "100%",
       height: containerHeight,
       backgroundColor: "var(--color-bg-card)",
-      borderRadius: "var(--radius-md)",
+      borderRadius: "4px", // Netflix-style: 4px instead of 12px
       overflow: "hidden",
       cursor: onClick ? "pointer" : "default",
-      transition: "var(--transition-standard)",
+      transition: "transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+      transformOrigin: "center",
     };
 
     const hoverStyles: React.CSSProperties = isHovered
       ? {
-          border: "2px solid var(--color-accent-primary)",
-          boxShadow: "0 8px 24px rgba(228, 87, 46, 0.3)",
+          transform: "scale(1.1) translateY(-10px)", // Netflix-style: scale + lift
+          zIndex: 10, // Appear above other tiles
+          boxShadow: "0 10px 40px rgba(0, 0, 0, 0.8)", // Stronger shadow
         }
       : {};
 
@@ -234,7 +236,7 @@ export const VideoTile = React.memo<VideoTileProps>(
           />
         )}
 
-        {/* Loading Indicator */}
+        {/* Loading Indicator - More subtle Netflix-style */}
         {isLoading && (
           <div
             style={{
@@ -244,8 +246,8 @@ export const VideoTile = React.memo<VideoTileProps>(
               transform: "translate(-50%, -50%)",
               width: "40px",
               height: "40px",
-              border: "3px solid var(--color-accent-primary)",
-              borderTopColor: "transparent",
+              border: "2px solid rgba(255, 255, 255, 0.3)", // Lighter, more subtle
+              borderTopColor: "var(--color-accent-primary)",
               borderRadius: "50%",
               animation: "spin 0.8s linear infinite",
             }}
@@ -258,7 +260,7 @@ export const VideoTile = React.memo<VideoTileProps>(
           </div>
         )}
 
-        {/* Title Overlay (optional) */}
+        {/* Title Overlay - Netflix-style: Show only on hover */}
         {title && (
           <div
             style={{
@@ -267,11 +269,14 @@ export const VideoTile = React.memo<VideoTileProps>(
               left: 0,
               right: 0,
               background:
-                "linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent)",
-              padding: "var(--space-md)",
+                "linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent)",
+              padding: "1rem",
               color: "var(--color-text-primary)",
               fontSize: "var(--font-size-body-sm)",
               fontWeight: 600,
+              opacity: isHovered ? 1 : 0, // Netflix-style: only show on hover
+              transform: isHovered ? "translateY(0)" : "translateY(10px)",
+              transition: "opacity 0.3s ease, transform 0.3s ease",
             }}
           >
             {title}

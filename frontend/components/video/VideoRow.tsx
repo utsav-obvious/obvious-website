@@ -19,7 +19,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import { VideoTile, VideoTileProps } from "./VideoTile";
-import { Heading2 } from "@/components/ui/Typography";
+// Removed Heading2 import - using custom Netflix-style title
 
 export interface VideoRowVideo extends Omit<VideoTileProps, "onClick"> {
   /**
@@ -71,6 +71,17 @@ export const VideoRow = React.memo<VideoRowProps>(
     const [isScrolling, setIsScrolling] = useState(false);
     const [showLeftArrow, setShowLeftArrow] = useState(false);
     const [showRightArrow, setShowRightArrow] = useState(true);
+    const [isMobile, setIsMobile] = useState(false);
+
+    // Detect mobile for responsive padding
+    useEffect(() => {
+      const checkMobile = () => {
+        setIsMobile(window.innerWidth < 768);
+      };
+      checkMobile();
+      window.addEventListener("resize", checkMobile);
+      return () => window.removeEventListener("resize", checkMobile);
+    }, []);
 
     // Check scroll position to show/hide arrows
     const updateArrowVisibility = () => {
@@ -149,14 +160,23 @@ export const VideoRow = React.memo<VideoRowProps>(
     }, [title]);
 
     const containerStyles: React.CSSProperties = {
-      marginBottom: "var(--space-3xl)",
+      marginBottom: "3rem", // Netflix-style: More spacing between rows
     };
 
+    // Responsive padding: 4% on desktop, 16px on mobile
+    const titlePadding = isMobile ? "16px" : "4%";
+    const scrollPadding = isMobile ? "16px" : "4%";
+    
     const titleStyles: React.CSSProperties = {
-      marginBottom: "var(--space-lg)",
-      paddingLeft: "var(--space-lg)",
+      fontSize: "1.4rem", // Netflix-style: Smaller than H2 (1.4rem vs 2rem)
+      fontWeight: 600,
+      letterSpacing: "-0.01em", // Tighter letter spacing
+      lineHeight: 1.2,
+      marginBottom: "1rem",
+      paddingLeft: titlePadding, // Netflix-style: Responsive padding
+      color: "var(--color-text-primary)",
     };
-
+    
     const scrollContainerStyles: React.CSSProperties = {
       position: "relative",
       display: "flex",
@@ -164,11 +184,12 @@ export const VideoRow = React.memo<VideoRowProps>(
       overflowY: "hidden",
       scrollSnapType: "x mandatory",
       scrollBehavior: "smooth",
-      gap: gap,
-      paddingLeft: "var(--space-lg)",
-      paddingRight: "var(--space-lg)",
-      scrollbarWidth: "thin",
-      scrollbarColor: "var(--color-accent-primary) transparent",
+      gap: "0.5rem", // Netflix-style: Tighter spacing (0.5rem instead of 1rem)
+      paddingLeft: scrollPadding, // Netflix-style: Match title padding
+      paddingRight: scrollPadding,
+      scrollPaddingLeft: scrollPadding, // Match scroll padding with title padding
+      scrollbarWidth: "none", // Netflix-style: Hide scrollbar
+      msOverflowStyle: "none", // Hide scrollbar in IE/Edge
       WebkitOverflowScrolling: "touch",
     };
 
@@ -199,7 +220,7 @@ export const VideoRow = React.memo<VideoRowProps>(
 
     return (
       <div style={containerStyles}>
-        <Heading2 style={titleStyles}>{title}</Heading2>
+        <h2 style={titleStyles}>{title}</h2>
         <div
           ref={scrollContainerRef}
           className="video-row-scroll"
@@ -212,7 +233,7 @@ export const VideoRow = React.memo<VideoRowProps>(
               onClick={() => scroll("left")}
               style={{
                 ...arrowButtonStyles,
-                left: "var(--space-md)",
+                left: scrollPadding,
               }}
               aria-label="Scroll left"
             >
@@ -237,7 +258,7 @@ export const VideoRow = React.memo<VideoRowProps>(
               onClick={() => scroll("right")}
               style={{
                 ...arrowButtonStyles,
-                right: "var(--space-md)",
+                right: scrollPadding,
               }}
               aria-label="Scroll right"
             >
@@ -246,20 +267,10 @@ export const VideoRow = React.memo<VideoRowProps>(
           )}
         </div>
 
-        {/* Custom Scrollbar Styles */}
+        {/* Netflix-style: Hide scrollbar completely */}
         <style>{`
           .video-row-scroll::-webkit-scrollbar {
-            height: 8px;
-          }
-          .video-row-scroll::-webkit-scrollbar-track {
-            background: transparent;
-          }
-          .video-row-scroll::-webkit-scrollbar-thumb {
-            background: var(--color-accent-primary);
-            border-radius: 4px;
-          }
-          .video-row-scroll::-webkit-scrollbar-thumb:hover {
-            background: var(--color-accent-secondary);
+            display: none; /* Netflix-style: Completely hide scrollbar */
           }
         `}</style>
       </div>
