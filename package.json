@@ -1,0 +1,12 @@
+{
+  "name": "obvious-ai-website",
+  "version": "1.0.0",
+  "description": "Obvious AI website with optimized video delivery",
+  "scripts": {
+    "optimize-videos": "node scripts/optimize-videos.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
+
