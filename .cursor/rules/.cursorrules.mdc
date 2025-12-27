@@ -1,0 +1,330 @@
+---
+alwaysApply: true
+---
+
+# Cursor Rules for Obvious AI Website
+
+## Project Overview
+- **Framework:** Next.js 14+ (App Router) with JavaScript
+- **Styling:** Tailwind CSS with custom design tokens
+- **Hosting:** Vercel or Cloudflare Pages
+- **Video CDN:** AWS S3 + CloudFront CDN (manual uploads only)
+- **CMS:** Git-based (Markdown/JSON files)
+- **Analytics:** None (per requirements)
+
+## Architecture Principles
+
+### Video Handling
+- **ALL video uploads are 100% manual** - No automation, no build-time processing, no CI/CD integration
+- Videos are manually uploaded to AWS S3, then CloudFront CDN URLs are manually added to content files
+- Support multiple aspect ratios (16:9, 9:16, 1:1, 4:3, etc.) - preserve original aspect ratio
+- Video tiles use `object-fit: cover` or `contain` to handle different aspect ratios gracefully
+- Container: Fixed height, flexible width for consistent row appearance
+- Letterboxing/pillarboxing handled via CSS (black bars if needed)
+
+### Performance Targets
+- Video Loading: < 500ms to first frame
+- LCP: < 2.5s
+- FID: < 100ms
+- CLS: < 0.1
+- Initial JS bundle: < 100KB gzipped
+- Tile videos: < 2MB per video
+- Poster images: < 50KB WebP
+
+### Code Style
+- Use JavaScript with JSDoc for type documentation
+- Prefer Server Components where possible (Next.js App Router)
+- Use React.memo for expensive renders
+- Lazy load video components
+- Mobile-first responsive design
+- All spacing multiples of 8px
+
+## Design System
+
+### Colors (from DESIGN_UX_GUIDELINES.md)
+```javascript
+// Primary Colors
+bg-primary: '#0B0B0B'      // Charcoal Black
+bg-card: '#161616'         // Deep Graphite
+accent-primary: '#E4572E'  // Obvious AI Orange
+accent-secondary: '#D6453A' // Deep Coral
+text-primary: '#FFFFFF'     // Pure White
+text-secondary: '#B8B8B8'   // Warm Light Gray
+
+// Glass Effect Colors
+glass-light: '#F5E6D3'     // Light Beige
+glass-mid: '#FFE5D4'       // Faint Orange Tint
+glass-dark: '#E4572E'      // Coral Red
+```
+
+### Typography
+- **Font:** Inter (self-hosted, no Google Fonts)
+- **Display:** 3.5rem / 700 / 1.1
+- **H1:** 2.5rem / 700 / 1.2
+- **H2:** 2rem / 600 / 1.3
+- **Body:** 1rem / 400 / 1.6
+- Use `font-display: swap` for non-blocking font loading
+
+### Spacing Scale
+- Base unit: 8px
+- xs: 4px, sm: 8px, md: 16px, lg: 24px, xl: 32px, 2xl: 48px, 3xl: 64px, 4xl: 96px, 5xl: 128px
+
+### Border Radius
+- **Standard:** 12px (strict) for cards, buttons, video tiles
+- Small: 8px, Large: 16px, Full: 9999px (pills)
+
+## Component Guidelines
+
+### Video Components
+- **VideoTile:** Must support different aspect ratios, use Intersection Observer for lazy loading, autoplay on hover/viewport entry (muted), seamless looping
+- **VideoPlayer:** Progressive loading (poster → low quality → high quality), connection-aware quality selection, error handling with poster fallback
+- **VideoRow:** Netflix-style horizontal scroll, scroll snap, touch-friendly, keyboard navigation, virtual scrolling for performance, consistent tile heights
+
+### Button Components
+- Primary: `#E4572E` background, uppercase, letter-spacing 0.05em, 12px border radius
+- Hover: `#D6453A` or 10% lighter, lift 2px, enhance glow
+- Focus: 2px solid `#E4572E` outline, 4px offset
+
+### Card Components
+- Background: `#161616`
+- Border radius: 12px (strict)
+- Hover: Lift 4px, add shadow, background shift to `#1F1F1F`
+
+## File Structure
+
+```
+/app
+  /(home)
+    page.jsx
+  /work
+    /[slug]
+      page.jsx
+  layout.jsx
+/components
+  /ui (base components)
+  /sections (page sections)
+  /video (video components)
+/content
+  /cases
+    /{case-slug}/
+      index.md
+      videos.json
+/lib
+  /utils
+  design-tokens.js
+/public
+  /posters
+```
+
+## Content Structure
+
+### Case Study Markdown Frontmatter
+```yaml
+title: "Case Study Title"
+client: "Client Name"
+useCase: "Use case description"
+problem: "Problem statement"
+solution: "Why this approach worked"
+format: "Video format"
+platform: "Platform name"
+turnaround: "Turnaround time"
+slug: "case-slug"
+```
+
+### Videos JSON Schema
+```javascript
+/**
+ * @typedef {Object} VideoTile
+ * @property {string} videoUrl - CloudFront CDN URL (manually added)
+ * @property {string} posterUrl - Poster image URL
+ * @property {string} [title] - Optional video title
+ */
+
+/**
+ * @typedef {Object} CaseVideos
+ * @property {VideoTile[]} tiles - Array of video tiles
+ * @property {Object} casePageVideo - Main case page video
+ * @property {string} casePageVideo.videoUrl - CloudFront CDN URL (manually added)
+ * @property {string} casePageVideo.posterUrl - Poster image URL
+ * @property {Object} [casePageVideo.variants] - Optional quality variants
+ * @property {string} [casePageVideo.variants."480p"] - 480p variant URL
+ * @property {string} [casePageVideo.variants."720p"] - 720p variant URL
+ * @property {string} [casePageVideo.variants."1080p"] - 1080p variant URL
+ */
+```
+
+## Video Optimization
+
+### Tile Preview Videos
+- Format: MP4 (H.264)
+- Resolution: Max 1280x720 (preserve aspect ratio)
+- Bitrate: 1-2 Mbps
+- Target size: < 2MB
+- Duration: 3-5s loops
+- Audio: Muted (no audio track)
+
+### Case Page Videos
+- Multiple quality variants (480p, 720p, 1080p)
+- Preserve aspect ratio across all variants
+- Progressive enhancement: Start with 480p, upgrade based on connection
+
+## Performance Optimizations
+
+### Video Loading Strategy
+- Only preload first row's first 3 videos
+- Lazy load rest on scroll (Intersection Observer)
+- Hover handlers for desktop
+- Connection-aware quality selection
+- Automatic cleanup of off-screen videos
+
+### Static Assets
+- Images: WebP with JPEG fallback, < 50KB
+- Fonts: Self-hosted Inter, subset if needed, preload critical fonts
+- CSS: Critical CSS inline (< 14KB), defer non-critical
+- JS: Code splitting, tree shaking, lazy loading
+
+## Interaction Patterns
+
+### Hover States
+- Cards: Lift 4px, add shadow
+- Buttons: Lift 2px, enhance glow
+- Video Tiles: Border accent (`#E4572E`), subtle glow
+- Transitions: 0.3s ease standard
+
+### Focus States
+- 2px solid `#E4572E` outline
+- 4px offset for visibility
+- All interactive elements keyboard accessible
+
+## Responsive Design
+
+### Breakpoints
+- sm: 640px (mobile landscape)
+- md: 768px (tablet)
+- lg: 1024px (desktop)
+- xl: 1280px (large desktop)
+- 2xl: 1536px (extra large)
+
+### Mobile-First
+- Design for mobile first (9:16 aspect ratio focus)
+- Horizontal scroll for video rows on mobile
+- Touch-friendly targets: Minimum 44x44px
+- Fluid typography with clamp()
+
+## Accessibility
+
+### Requirements
+- All text meets WCAG AA (4.5:1 contrast minimum)
+- Large text meets WCAG AAA (3:1 contrast minimum)
+- Visible focus indicators on all interactive elements
+- Semantic HTML structure
+- ARIA labels where needed
+- Alt text for all images
+- Keyboard navigation support
+
+## Homepage Structure
+
+1. Hero Section
+   - One-line value proposition
+   - One credibility line (logos/metrics)
+   - Single primary CTA ("View Work" or "Book Call")
+   - No grids, no carousels, no autoplay videos
+
+2. Proof Strip
+   - Horizontal scroll on mobile
+   - Minimal height
+   - Client logos, metrics, platforms
+
+3. Netflix-Style Rows (max 5 rows)
+   - Max 8-10 tiles per row
+   - Ordered by commercial importance
+   - Row titles (e.g., "AI Ads That Convert")
+
+4. Mid-Page CTA (after 1-2 rows)
+   - One intent-based line
+   - One CTA button
+   - Soft conversion focus
+
+5. Footer CTA
+   - Hard conversion
+   - Re-state value proposition
+   - Primary CTA button
+
+## Case Study Pages
+
+### Sections (in order)
+1. Final video(s) - Full quality, progressive loading
+2. Context section: Client / use-case / Problem statement
+3. Why this approach worked
+4. Output details: Format / Platform / Turnaround time
+5. CTA (Book Call / Contact)
+
+### Design
+- Skimmable blocks
+- Visuals > text
+- Full quality video playback
+
+## Critical Constraints
+
+### DO NOT
+- ❌ Automate video uploads (all manual)
+- ❌ Add third-party analytics
+- ❌ Force 16:9 aspect ratio (support multiple ratios)
+- ❌ Use Google Fonts API (self-host Inter)
+- ❌ Exceed performance budgets
+- ❌ Skip accessibility requirements
+
+### DO
+- ✅ Preserve video aspect ratios
+- ✅ Use manual CloudFront CDN URLs in content files
+- ✅ Test on mobile first
+- ✅ Optimize for Core Web Vitals
+- ✅ Use Server Components where possible
+- ✅ Implement proper error handling with poster fallbacks
+- ✅ Follow strict 12px border radius for cards/buttons
+
+## JavaScript Documentation
+
+Always document with JSDoc comments for:
+- Case study content (from Markdown frontmatter)
+- Video metadata (from videos.json)
+- Component props
+- API responses (if any)
+- Function parameters and return types
+
+## Testing Requirements
+
+- Test video loading on hover
+- Test smooth looping playback
+- Test quality switching
+- Test multiple videos in viewport
+- Test memory usage with many videos
+- Test error handling (fallback to poster)
+- Test horizontal scroll performance (60fps)
+- Test on various connections (3G, 4G, 5G/WiFi)
+
+## Deployment
+
+- Build: Next.js standard build (or static export for Cloudflare Pages)
+- CI/CD: GitHub Actions (build → test → deploy)
+- Lighthouse CI: Automated performance testing
+- No video processing in build pipeline (all videos pre-uploaded)
+
+## Quick Reference
+
+### Tailwind Config
+- Extend colors with design system tokens
+- Custom spacing scale (8px base)
+- Custom border radius (12px standard)
+- Inter font family
+
+### Next.js Config
+- Image optimization enabled
+- Font optimization (self-hosted Inter)
+- No analytics integration
+- Static generation where possible
+
+---
+
+**Remember:** All video uploads and URL management are manual. No automation. Performance is critical. Mobile-first. Accessibility required.
+

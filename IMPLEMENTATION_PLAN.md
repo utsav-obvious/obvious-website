@@ -14,15 +14,15 @@
 ### 1.1 Initialize Next.js Project
 - [ ] Create Next.js 14+ project with App Router
   ```bash
-  npx create-next-app@latest . --typescript --tailwind --app --no-src-dir
+  npx create-next-app@latest . --tailwind --app --no-src-dir
   ```
-- [ ] Configure TypeScript strict mode
 - [ ] Set up ESLint and Prettier
 - [ ] Configure path aliases (`@/components`, `@/lib`, etc.)
+- [ ] Set up JSDoc for type documentation
 
 ### 1.2 Design System Setup
 - [ ] Review `DESIGN_UX_GUIDELINES.md` for complete design system specifications
-- [ ] Create design tokens file (`lib/design-tokens.ts`)
+- [ ] Create design tokens file (`lib/design-tokens.js`)
   - Reference `DESIGN_UX_GUIDELINES.md` sections:
     - Color System (Section 2)
     - Typography (Section 3)
@@ -38,11 +38,11 @@
   ```
   /app
     /(home)
-      page.tsx
+      page.jsx
     /work
       /[slug]
-        page.tsx
-    layout.tsx
+        page.jsx
+    layout.jsx
   /components
     /ui (base components)
     /sections (page sections)
@@ -54,7 +54,6 @@
         videos.json
   /lib
     /utils
-    /types
   /public
     /posters
   ```
@@ -229,7 +228,7 @@
   ```
 
 ### 4.2 Case Page Template
-- [ ] Create dynamic route: `/work/[slug]/page.tsx`
+- [ ] Create dynamic route: `/work/[slug]/page.jsx`
 - [ ] Implement content loading:
   - Read Markdown file
   - Read `videos.json`
@@ -305,47 +304,48 @@
 ## Phase 6: Content Management
 
 ### 6.1 Content Loading Utilities
-- [ ] Create `lib/content.ts`:
+- [ ] Create `lib/content.js`:
   - `getAllCases()` - Get all case studies
   - `getCaseBySlug(slug)` - Get single case study
   - `getCaseVideos(slug)` - Get videos for case
 - [ ] Implement Markdown parsing
 - [ ] Implement JSON loading for videos
-- [ ] Add TypeScript types for content
+- [ ] Add JSDoc type definitions for content
 
 ### 6.2 Content Types
-- [ ] Define TypeScript interfaces:
-  ```typescript
-  interface CaseStudy {
-    title: string;
-    client: string;
-    useCase: string;
-    problem: string;
-    solution: string;
-    format: string;
-    platform: string;
-    turnaround: string;
-    slug: string;
-  }
+- [ ] Define JSDoc type definitions:
+  ```javascript
+  /**
+   * @typedef {Object} CaseStudy
+   * @property {string} title - Case study title
+   * @property {string} client - Client name
+   * @property {string} useCase - Use case description
+   * @property {string} problem - Problem statement
+   * @property {string} solution - Why this approach worked
+   * @property {string} format - Video format
+   * @property {string} platform - Platform name
+   * @property {string} turnaround - Turnaround time
+   * @property {string} slug - Case study slug
+   */
   
-  interface VideoTile {
-    videoUrl: string;
-    posterUrl: string;
-    title?: string;
-  }
+  /**
+   * @typedef {Object} VideoTile
+   * @property {string} videoUrl - CloudFront CDN URL
+   * @property {string} posterUrl - Poster image URL
+   * @property {string} [title] - Optional video title
+   */
   
-  interface CaseVideos {
-    tiles: VideoTile[];
-    casePageVideo: {
-      videoUrl: string;
-      posterUrl: string;
-      variants?: {
-        "480p": string;
-        "720p": string;
-        "1080p": string;
-      };
-    };
-  }
+  /**
+   * @typedef {Object} CaseVideos
+   * @property {VideoTile[]} tiles - Array of video tiles
+   * @property {Object} casePageVideo - Main case page video
+   * @property {string} casePageVideo.videoUrl - CloudFront CDN URL
+   * @property {string} casePageVideo.posterUrl - Poster image URL
+   * @property {Object} [casePageVideo.variants] - Optional quality variants
+   * @property {string} [casePageVideo.variants."480p"] - 480p variant URL
+   * @property {string} [casePageVideo.variants."720p"] - 720p variant URL
+   * @property {string} [casePageVideo.variants."1080p"] - 1080p variant URL
+   */
   ```
 
 ### 6.3 Content Examples
@@ -586,7 +586,7 @@
 
 ```bash
 # Initialize project
-npx create-next-app@latest . --typescript --tailwind --app
+npx create-next-app@latest . --tailwind --app
 
 # Install dependencies
 npm install
