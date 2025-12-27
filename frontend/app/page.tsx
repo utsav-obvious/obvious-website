@@ -4,6 +4,7 @@
  * Testing the design system setup and components
  */
 
+import Link from "next/link";
 import {
   Button,
   Card,
@@ -36,11 +37,24 @@ export default function HomePage() {
         <BodyLarge
           style={{
             color: "var(--color-text-secondary)",
-            marginBottom: "var(--space-3xl)",
+            marginBottom: "var(--space-lg)",
           }}
         >
           Testing the design system setup and components
         </BodyLarge>
+
+        <div style={{ marginBottom: "var(--space-3xl)", display: "flex", gap: "var(--space-md)", flexWrap: "wrap" }}>
+          <Link href="/test-videos" style={{ textDecoration: "none" }}>
+            <Button variant="primary" size="md">
+              Test Video Components
+            </Button>
+          </Link>
+          <Link href="/test-videos" style={{ textDecoration: "none" }}>
+            <Button variant="secondary" size="md">
+              Go to Video Test Page →
+            </Button>
+          </Link>
+        </div>
 
         <div
           style={{
