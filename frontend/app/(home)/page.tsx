@@ -104,7 +104,7 @@ export default function HomePage() {
   return (
     <main
       style={{
-        backgroundColor: "var(--color-bg-primary)",
+        backgroundColor: "transparent", // Allow page-level gradients to show through
         color: "var(--color-text-primary)",
         minHeight: "100vh",
       }}
@@ -117,7 +117,7 @@ export default function HomePage() {
       />
 
       {/* Proof Strip */}
-      <ProofStrip items={proofItems} />
+      {/* <ProofStrip items={proofItems} /> */}
 
       {/* Video Rows */}
       <VideoRows rows={videoRowsData} onVideoClick={handleVideoClick} />

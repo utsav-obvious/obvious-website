@@ -54,8 +54,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       borderRadius: "var(--radius-md)",
       border: "none",
       textTransform: "uppercase",
-      letterSpacing: "0.05em",
-      transition: "var(--transition-standard)",
+      letterSpacing: "var(--letter-spacing-button)",
+      transition: "all var(--transition-standard)",
       cursor: "pointer",
       display: "inline-flex",
       alignItems: "center",
@@ -66,8 +66,11 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const variantStyles: Record<ButtonVariant, React.CSSProperties> = {
       primary: {
         ...baseStyles,
-        background: "var(--color-accent-primary)",
+        background: "var(--gradient-button-primary)",
         color: "var(--color-text-primary)",
+        boxShadow: "0 4px 16px rgba(228, 87, 46, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+        position: "relative",
+        overflow: "hidden",
       },
       secondary: {
         ...baseStyles,
@@ -75,22 +78,52 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         color: "var(--color-accent-primary)",
         border: "2px solid var(--color-accent-primary)",
         padding: `calc(${sizeStyles[size].padding.split(" ")[0]} - 2px) calc(${sizeStyles[size].padding.split(" ")[1]} - 2px)`,
+        position: "relative",
+        overflow: "hidden",
       },
     };
 
     const hoverStyles = `
+      .btn-hover {
+        position: relative;
+        isolation: isolate;
+      }
+      
+      .btn-hover::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: var(--gradient-shimmer);
+        transition: left 0.6s ease;
+        z-index: -1;
+      }
+      
+      .btn-hover:hover::before {
+        left: 100%;
+      }
+      
       .btn-hover:hover {
         transform: translateY(-2px);
       }
+      
       .btn-primary-hover:hover {
-        background: var(--color-accent-secondary);
-        box-shadow: 0 8px 24px rgba(228, 87, 46, 0.3);
+        background: var(--gradient-button-hover);
+        box-shadow: 0 8px 24px rgba(228, 87, 46, 0.35), 
+                    0 0 40px rgba(228, 87, 46, 0.2),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
       }
+      
       .btn-secondary-hover:hover {
-        background: var(--color-accent-primary);
+        background: var(--gradient-accent);
         color: var(--color-text-primary);
-        box-shadow: 0 8px 24px rgba(228, 87, 46, 0.2);
+        box-shadow: 0 8px 24px rgba(228, 87, 46, 0.3),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        border-color: transparent;
       }
+      
       .btn-hover:active {
         transform: translateY(0);
       }

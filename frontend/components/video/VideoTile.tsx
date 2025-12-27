@@ -157,19 +157,35 @@ export const VideoTile = React.memo<VideoTileProps>(
       position: "relative",
       width: "100%",
       height: containerHeight,
-      backgroundColor: "var(--color-bg-card)",
+      background: "var(--gradient-glass-card)",
       borderRadius: "var(--radius-md)",
+      border: "1px solid rgba(255, 255, 255, 0.08)",
+      boxShadow: "var(--shadow-soft)",
       overflow: "hidden",
       cursor: onClick ? "pointer" : "default",
-      transition: "var(--transition-standard)",
+      transition: "all var(--transition-standard)",
     };
 
     const hoverStyles: React.CSSProperties = isHovered
       ? {
-          border: "2px solid var(--color-accent-primary)",
-          boxShadow: "0 8px 24px rgba(228, 87, 46, 0.3)",
+          border: "1px solid var(--color-accent-primary)",
+          boxShadow: "0 8px 32px rgba(228, 87, 46, 0.3), 0 0 40px rgba(228, 87, 46, 0.15)",
+          transform: "translateY(-4px)",
         }
       : {};
+
+    const gradientOverlayStyles: React.CSSProperties = {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      background: "var(--gradient-overlay)",
+      opacity: isHovered ? 0.3 : 0.5,
+      transition: "opacity var(--transition-standard)",
+      pointerEvents: "none",
+      zIndex: 1,
+    };
 
     const videoStyles: React.CSSProperties = {
       width: "100%",
@@ -234,6 +250,9 @@ export const VideoTile = React.memo<VideoTileProps>(
           />
         )}
 
+        {/* Gradient Overlay */}
+        <div style={gradientOverlayStyles} aria-hidden="true" />
+
         {/* Loading Indicator */}
         {isLoading && (
           <div
@@ -258,6 +277,43 @@ export const VideoTile = React.memo<VideoTileProps>(
           </div>
         )}
 
+        {/* Logo Badge - Top Right Corner */}
+        <div
+          style={{
+            position: "absolute",
+            top: "var(--space-sm)",
+            right: "var(--space-sm)",
+            width: "36px",
+            height: "36px",
+            zIndex: 20,
+            background: "var(--gradient-glass-card)",
+            backdropFilter: "blur(12px)",
+            borderRadius: "var(--radius-sm)",
+            padding: "var(--space-xs)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: 0.9,
+            transition: "var(--transition-standard)",
+            boxShadow: "0 2px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+            border: "1px solid rgba(255, 255, 255, 0.05)",
+          }}
+          className="video-tile-logo"
+        >
+          <Image
+            src="/logos/indiviual-logo.png"
+            alt="Obvious AI"
+            width={24}
+            height={24}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "contain",
+            }}
+            priority={false}
+          />
+        </div>
+
         {/* Title Overlay (optional) */}
         {title && (
           <div
@@ -266,17 +322,25 @@ export const VideoTile = React.memo<VideoTileProps>(
               bottom: 0,
               left: 0,
               right: 0,
-              background:
-                "linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent)",
+              background: "var(--gradient-overlay-bottom)",
               padding: "var(--space-md)",
               color: "var(--color-text-primary)",
               fontSize: "var(--font-size-body-sm)",
               fontWeight: 600,
+              zIndex: 15,
             }}
           >
             {title}
           </div>
         )}
+
+        {/* Logo Hover Styles */}
+        <style>{`
+          .video-tile-logo:hover {
+            opacity: 1;
+            transform: scale(1.1);
+          }
+        `}</style>
       </div>
     );
   }

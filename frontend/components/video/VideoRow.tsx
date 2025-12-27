@@ -149,12 +149,23 @@ export const VideoRow = React.memo<VideoRowProps>(
     }, [title]);
 
     const containerStyles: React.CSSProperties = {
-      marginBottom: "var(--space-3xl)",
+      marginBottom: "var(--z-space-3xl)",
     };
 
     const titleStyles: React.CSSProperties = {
-      marginBottom: "var(--space-lg)",
-      paddingLeft: "var(--space-lg)",
+      marginLeft: "var(--space-lg)",
+      padding: "var(--space-sm) var(--space-lg)",
+      fontSize: "var(--font-size-body-lg)",
+      fontWeight: 700,
+      letterSpacing: "0.05em",
+      color: "var(--color-text-primary)",
+      textTransform: "uppercase",
+      background: "var(--gradient-accent)",
+      borderRadius: "var(--radius-md)",
+      display: "inline-block",
+      boxShadow: "0 4px 20px rgba(228, 87, 46, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+      position: "relative",
+      cursor: "default",
     };
 
     const scrollContainerStyles: React.CSSProperties = {
@@ -164,9 +175,11 @@ export const VideoRow = React.memo<VideoRowProps>(
       overflowY: "hidden",
       scrollSnapType: "x mandatory",
       scrollBehavior: "smooth",
-      gap: gap,
+      gap: "var(--space-lg)",
       paddingLeft: "var(--space-lg)",
       paddingRight: "var(--space-lg)",
+      paddingTop: "var(--space-sm)",
+      paddingBottom: "var(--space-md)",
       scrollbarWidth: "thin",
       scrollbarColor: "var(--color-accent-primary) transparent",
       WebkitOverflowScrolling: "touch",
@@ -186,7 +199,8 @@ export const VideoRow = React.memo<VideoRowProps>(
       width: "48px",
       height: "48px",
       borderRadius: "50%",
-      backgroundColor: "rgba(0, 0, 0, 0.7)",
+      backgroundColor: "rgba(11, 11, 11, 0.9)",
+      backdropFilter: "blur(10px)",
       border: "2px solid var(--color-accent-primary)",
       color: "var(--color-text-primary)",
       display: "flex",
@@ -195,11 +209,54 @@ export const VideoRow = React.memo<VideoRowProps>(
       cursor: "pointer",
       transition: "var(--transition-standard)",
       opacity: isScrolling ? 0.5 : 1,
+      fontSize: "20px",
+      fontWeight: 600,
+      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
     };
+
+    const arrowHoverStyles = `
+      .video-row-arrow:hover {
+        background: var(--color-accent-primary);
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 6px 20px rgba(228, 87, 46, 0.4);
+      }
+      
+      .video-row-title {
+        position: relative;
+        overflow: hidden;
+        transition: all var(--transition-standard);
+      }
+      
+      .video-row-title::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: var(--gradient-shimmer);
+        transition: left 0.6s ease;
+      }
+      
+      .video-row-title:hover {
+        transform: translateX(4px);
+        box-shadow: 0 6px 24px rgba(228, 87, 46, 0.4), 
+                    0 0 40px rgba(228, 87, 46, 0.2),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+      
+      .video-row-title:hover::before {
+        left: 100%;
+      }
+    `;
 
     return (
       <div style={containerStyles}>
-        <Heading2 style={titleStyles}>{title}</Heading2>
+        <div style={{ marginBottom: "var(--z-space-lg)" }}>
+          <Heading2 className="video-row-title" style={titleStyles}>
+            {title}
+          </Heading2>
+        </div>
         <div
           ref={scrollContainerRef}
           className="video-row-scroll"
@@ -210,6 +267,7 @@ export const VideoRow = React.memo<VideoRowProps>(
           {showLeftArrow && (
             <button
               onClick={() => scroll("left")}
+              className="video-row-arrow"
               style={{
                 ...arrowButtonStyles,
                 left: "var(--space-md)",
@@ -235,6 +293,7 @@ export const VideoRow = React.memo<VideoRowProps>(
           {showRightArrow && (
             <button
               onClick={() => scroll("right")}
+              className="video-row-arrow"
               style={{
                 ...arrowButtonStyles,
                 right: "var(--space-md)",
@@ -248,6 +307,7 @@ export const VideoRow = React.memo<VideoRowProps>(
 
         {/* Custom Scrollbar Styles */}
         <style>{`
+          ${arrowHoverStyles}
           .video-row-scroll::-webkit-scrollbar {
             height: 8px;
           }
@@ -260,6 +320,23 @@ export const VideoRow = React.memo<VideoRowProps>(
           }
           .video-row-scroll::-webkit-scrollbar-thumb:hover {
             background: var(--color-accent-secondary);
+          }
+          
+          /* Mobile responsive title */
+          @media (max-width: 768px) {
+            .video-row-title {
+              font-size: clamp(0.875rem, 4vw, 1.125rem) !important;
+              padding: var(--space-xs) var(--space-md) !important;
+              letter-spacing: 0.04em !important;
+            }
+          }
+          
+          /* Extra small screens */
+          @media (max-width: 480px) {
+            .video-row-title {
+              margin-left: var(--space-md) !important;
+              padding: var(--space-xs) var(--space-sm) !important;
+            }
           }
         `}</style>
       </div>

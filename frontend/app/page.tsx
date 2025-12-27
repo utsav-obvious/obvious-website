@@ -12,7 +12,6 @@ import {
   Hero,
   ProofStrip,
   VideoRows,
-  MidPageCTA,
 } from "@/components/sections";
 import type { VideoRowData, ProofItem } from "@/components/sections";
 
@@ -205,37 +204,27 @@ export default function HomePage() {
   return (
     <main
       style={{
-        backgroundColor: "var(--color-bg-primary)",
+        backgroundColor: "transparent", // Allow page-level gradients to show through
         color: "var(--color-text-primary)",
         minHeight: "100vh",
       }}
     >
-      {/* Hero Section (Netflix-Style) */}
+      {/* Hero Section (Netflix-Style) with Featured Videos */}
       <Hero
         valueProposition="AI-powered video creation for brands that convert"
         credibilityLine="120+ videos delivered for leading brands across Instagram, TikTok, and YouTube"
-        ctaText="View Work"
         backgroundVideo="/videos/0.  Samsung 2-tile.mp4"
         backgroundPoster="/posters/0.  Samsung 2-poster.webp"
-        // Alternative: use backgroundImage instead of video
-        // backgroundImage="/posters/0.  Samsung 2-poster.webp"
+        featuredVideos={videoRowsData[0].videos}
+        featuredRowTitle="AI Ads That Convert"
+        onFeaturedVideoClick={(video, index) => handleVideoClick(video, 0, index)}
       />
 
       {/* Proof Strip */}
-      <ProofStrip items={proofItems} />
+      {/* <ProofStrip items={proofItems} /> */}
 
       {/* Video Rows */}
       <VideoRows rows={videoRowsData} onVideoClick={handleVideoClick} />
-
-      {/* Mid-Page CTA (after first row) */}
-      <MidPageCTA
-        text="Ready to see what we can create for you?"
-        ctaText="Book a Call"
-        ctaLink="/contact"
-      />
-
-      {/* More Video Rows (if applicable) */}
-      {/* Add additional rows here if needed */}
     </main>
   );
 }

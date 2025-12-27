@@ -56,8 +56,24 @@ export interface VideoRowsProps {
 export const VideoRows = React.memo<VideoRowsProps>(
   ({ rows, onVideoClick, className = "" }) => {
     const containerStyles: React.CSSProperties = {
-      paddingTop: "var(--space-5xl)",
-      paddingBottom: "var(--space-5xl)",
+      position: "relative",
+      paddingTop: "var(--z-space-3xl)",
+      paddingBottom: "var(--z-space-3xl)",
+      background: "transparent", // Allow page-level gradients to show through
+    };
+
+    const ambientGlowStyles: React.CSSProperties = {
+      position: "absolute",
+      top: "20%",
+      left: "50%",
+      transform: "translateX(-50%)",
+      width: "80%",
+      height: "60%",
+      background: "var(--gradient-radial-glow)",
+      opacity: 0.25, // Increased opacity to enhance orange glow
+      pointerEvents: "none",
+      filter: "blur(80px)",
+      zIndex: 0,
     };
 
     const handleVideoClick = (
@@ -79,18 +95,21 @@ export const VideoRows = React.memo<VideoRowsProps>(
         style={containerStyles}
         className={className}
       >
-        {rows.map((row, rowIndex) => (
-          <VideoRow
-            key={rowIndex}
-            title={row.title}
-            videos={row.videos}
-            containerHeight={row.containerHeight}
-            tileWidth={row.tileWidth}
-            onVideoClick={(video, videoIndex) =>
-              handleVideoClick(video, rowIndex, videoIndex)
-            }
-          />
-        ))}
+        <div style={ambientGlowStyles} aria-hidden="true" />
+        <div style={{ position: "relative", zIndex: 1 }}>
+          {rows.map((row, rowIndex) => (
+            <VideoRow
+              key={rowIndex}
+              title={row.title}
+              videos={row.videos}
+              containerHeight={row.containerHeight}
+              tileWidth={row.tileWidth}
+              onVideoClick={(video, videoIndex) =>
+                handleVideoClick(video, rowIndex, videoIndex)
+              }
+            />
+          ))}
+        </div>
       </section>
     );
   }

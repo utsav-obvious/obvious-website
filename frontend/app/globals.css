@@ -48,8 +48,7 @@
   --line-height-body-sm: 1.5;
   --line-height-caption: 1.4;
 
-  --letter-spacing-display: -0.02em;
-  --letter-spacing-button: 0.05em;
+  --letter-spacing-button: 0.02em; /* Reduced from 0.05em for premium feel */
 
   /* Spacing Scale (8px base unit) */
   --space-xs: 0.25rem; /* 4px */
@@ -82,10 +81,69 @@
   --container-xl: 1280px;
   --container-2xl: 1536px;
 
-  /* Transitions */
-  --transition-quick: 0.2s ease;
-  --transition-standard: 0.3s ease;
-  --transition-complex: 0.5s ease-out;
+  /* Transitions - Premium Motion */
+  --transition-quick: 0.15s ease-out;
+  --transition-standard: 0.2s ease-out;
+  --transition-complex: 0.25s ease-out;
+  --transition-entrance: 0.4s ease-out;
+
+  /* Premium Shadow System (One Global Style) */
+  --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.12);
+  --shadow-medium: 0 8px 32px rgba(0, 0, 0, 0.16);
+  --shadow-strong: 0 12px 48px rgba(0, 0, 0, 0.2);
+  --shadow-accent: 0 8px 32px rgba(228, 87, 46, 0.2);
+
+  /* Premium Gradient System */
+  
+  /* Accent Gradients */
+  --gradient-accent: linear-gradient(135deg, #E4572E 0%, #D6453A 100%);
+  --gradient-accent-subtle: linear-gradient(135deg, rgba(228, 87, 46, 0.8) 0%, rgba(214, 69, 58, 0.9) 100%);
+  --gradient-accent-glow: linear-gradient(135deg, #FF6B3D 0%, #E4572E 50%, #D6453A 100%);
+  
+  /* Glass Effects */
+  --gradient-glass: linear-gradient(135deg, rgba(245, 230, 211, 0.15) 0%, rgba(255, 229, 212, 0.25) 50%, rgba(228, 87, 46, 0.1) 100%);
+  --gradient-glass-card: linear-gradient(135deg, rgba(22, 22, 22, 0.95) 0%, rgba(31, 31, 31, 0.9) 100%);
+  --gradient-glass-elevated: linear-gradient(135deg, rgba(31, 31, 31, 0.98) 0%, rgba(22, 22, 22, 0.95) 50%, rgba(31, 31, 31, 0.98) 100%);
+  
+  /* Overlay Gradients */
+  --gradient-overlay: linear-gradient(to bottom, rgba(11, 11, 11, 0) 0%, rgba(11, 11, 11, 0.6) 100%);
+  --gradient-overlay-top: linear-gradient(to bottom, rgba(11, 11, 11, 0.8) 0%, rgba(11, 11, 11, 0) 100%);
+  --gradient-overlay-bottom: linear-gradient(to top, rgba(11, 11, 11, 0.98) 0%, rgba(11, 11, 11, 0.5) 70%, rgba(11, 11, 11, 0.2) 100%);
+  
+  /* Ambient Gradients */
+  --gradient-ambient: linear-gradient(135deg, rgba(22, 22, 22, 0.8) 0%, rgba(11, 11, 11, 0.95) 100%);
+  --gradient-atmospheric-warm: linear-gradient(135deg, rgba(228, 87, 46, 0.03) 0%, rgba(22, 22, 22, 0.95) 35%, rgba(11, 11, 11, 1) 100%);
+  --gradient-atmospheric-cool: linear-gradient(135deg, rgba(22, 22, 22, 0.9) 0%, rgba(11, 11, 11, 0.98) 50%, rgba(15, 15, 15, 0.95) 100%);
+  
+  /* Shimmer Effects */
+  --gradient-shimmer: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0) 100%);
+  --gradient-accent-shimmer: linear-gradient(90deg, rgba(228, 87, 46, 0) 0%, rgba(228, 87, 46, 0.3) 50%, rgba(228, 87, 46, 0) 100%);
+  
+  /* Radial Gradients */
+  --gradient-radial-glow: radial-gradient(circle at center, rgba(228, 87, 46, 0.15) 0%, rgba(228, 87, 46, 0.05) 50%, rgba(228, 87, 46, 0) 100%);
+  --gradient-radial-spotlight: radial-gradient(ellipse at top, rgba(228, 87, 46, 0.08) 0%, rgba(22, 22, 22, 0) 60%);
+  
+  /* Button Gradients */
+  --gradient-button-primary: linear-gradient(135deg, #FF6B3D 0%, #E4572E 50%, #D6453A 100%);
+  --gradient-button-hover: linear-gradient(135deg, #FF7A4D 0%, #F46435 50%, #E4572E 100%);
+  
+  /* Section Backgrounds */
+  --gradient-section-subtle: linear-gradient(180deg, rgba(22, 22, 22, 0.3) 0%, rgba(31, 31, 31, 0.2) 100%);
+  --gradient-section-premium: linear-gradient(135deg, rgba(228, 87, 46, 0.05) 0%, rgba(22, 22, 22, 0.8) 20%, rgba(11, 11, 11, 0.95) 60%, rgba(22, 22, 22, 0.8) 100%);
+
+  /* Z-axis Spacing (More Vertical Space) */
+  --z-space-xs: 0.5rem; /* 8px */
+  --z-space-sm: 1rem; /* 16px */
+  --z-space-md: 1.5rem; /* 24px */
+  --z-space-lg: 2rem; /* 32px */
+  --z-space-xl: 3rem; /* 48px */
+  --z-space-2xl: 4rem; /* 64px */
+  --z-space-3xl: 6rem; /* 96px */
+
+  /* Typography Enhancements */
+  --letter-spacing-display: -0.03em; /* Slight negative for large headlines */
+  --letter-spacing-h1: -0.02em;
+  --letter-spacing-h2: -0.01em;
 }
 
 /**
@@ -143,7 +201,7 @@ html {
 }
 
 body {
-  background: var(--color-bg-primary);
+  background: #0B0B0B;
   color: var(--color-text-primary);
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI",
     "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
@@ -153,10 +211,109 @@ body {
   line-height: var(--line-height-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  position: relative;
+}
+
+
+/* Fixed centered logo background - Layer 1 (deepest) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background-image: url('/logos/indiviual-logo.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 0;
+  animation: logoFloat 20s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.04;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0.06;
+  }
+}
+
+/* Responsive logo sizing */
+@media (max-width: 768px) {
+  body::before {
+    width: 400px;
+    height: 400px;
+  }
+}
+
+@media (max-width: 480px) {
+  body::before {
+    width: 300px;
+    height: 300px;
+    opacity: 0.03;
+  }
+  
+  @keyframes logoFloat {
+    0%, 100% {
+      opacity: 0.03;
+    }
+    50% {
+      opacity: 0.05;
+    }
+  }
+}
+
+/* Bottom layer - Enhanced atmospheric gradient with premium orange sweep - Layer 2 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    /* Main diagonal sweep - stronger orange */
+    linear-gradient(135deg, 
+      rgba(228, 87, 46, 0.12) 0%, 
+      rgba(214, 69, 58, 0.08) 15%, 
+      transparent 40%, 
+      transparent 60%, 
+      rgba(228, 87, 46, 0.06) 85%, 
+      rgba(214, 69, 58, 0.08) 100%
+    ),
+    /* Top radial glow - enhanced */
+    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(228, 87, 46, 0.15) 0%, rgba(214, 69, 58, 0.08) 30%, transparent 60%),
+    /* Bottom left accent */
+    radial-gradient(ellipse 90% 60% at 0% 100%, rgba(214, 69, 58, 0.1) 0%, rgba(228, 87, 46, 0.05) 30%, transparent 50%),
+    /* Right side accent */
+    radial-gradient(ellipse 80% 70% at 100% 50%, rgba(228, 87, 46, 0.08) 0%, transparent 50%);
+  opacity: 1;
+  animation: atmosphericShift 20s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes atmosphericShift {
+  0% {
+    opacity: 0.85;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03) rotate(1deg);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1.05) rotate(-1deg);
+  }
 }
 
 /**
- * Typography Utilities
+ * Typography Utilities - Premium System
  */
 .display {
   font-size: var(--font-size-display);
@@ -169,12 +326,14 @@ body {
   font-size: var(--font-size-h1);
   font-weight: var(--font-weight-h1);
   line-height: var(--line-height-h1);
+  letter-spacing: var(--letter-spacing-h1);
 }
 
 .h2 {
   font-size: var(--font-size-h2);
   font-weight: var(--font-weight-h2);
   line-height: var(--line-height-h2);
+  letter-spacing: var(--letter-spacing-h2);
 }
 
 .h3 {
@@ -218,4 +377,354 @@ body {
 ::selection {
   background: var(--color-accent-primary);
   color: var(--color-text-primary);
+}
+
+/**
+ * Animations
+ */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/**
+ * Utility Classes
+ */
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.slide-in-left {
+  animation: slideInLeft 0.6s ease-out forwards;
+}
+
+/**
+ * Smooth Scrolling
+ */
+html {
+  scroll-behavior: smooth;
+}
+
+/**
+ * Section Spacing
+ */
+section {
+  scroll-margin-top: 80px; /* Account for sticky header */
+}
+
+/**
+ * Responsive Typography
+ */
+@media (max-width: 768px) {
+  .display {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+  }
+  
+  .h1 {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+  }
+  
+  .h2 {
+    font-size: clamp(1.5rem, 5vw, 2rem);
+  }
+
+  :root {
+    --space-5xl: 4rem;
+    --space-4xl: 3rem;
+    --space-3xl: 2.5rem;
+  }
+}
+
+/**
+ * Better Scrollbar Styling
+ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-bg-card);
+  border-radius: 5px;
+  border: 2px solid var(--color-bg-primary);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-primary);
+}
+
+/**
+ * Smooth Page Transitions
+ */
+main {
+  opacity: 1;
+  transition: opacity 0.3s ease-in;
+}
+
+/**
+ * Premium Depth & Layering
+ */
+body {
+  position: relative;
+}
+
+/* Ensure content sits above gradient layers */
+header, main, footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* Top layer - Enhanced spotlight glow with premium orange accents */
+main::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    /* Center top spotlight - warm premium glow */
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 107, 61, 0.08) 0%, rgba(228, 87, 46, 0.05) 30%, transparent 50%),
+    /* Secondary accent bottom right */
+    radial-gradient(circle at 85% 85%, rgba(228, 87, 46, 0.12) 0%, rgba(214, 69, 58, 0.06) 20%, transparent 40%),
+    /* Tertiary accent left center */
+    radial-gradient(circle at 15% 50%, rgba(214, 69, 58, 0.06) 0%, transparent 35%),
+    /* Soft warm wash across */
+    radial-gradient(ellipse 100% 80% at 50% 50%, rgba(245, 230, 211, 0.04) 0%, transparent 60%);
+  opacity: 1;
+  animation: spotlightPulse 12s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes spotlightPulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  33% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  66% {
+    opacity: 0.8;
+    transform: scale(1.01);
+  }
+}
+
+/* Premium gradient mesh overlay - Layer 3 (middle) */
+html::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.6;
+  background: 
+    /* Diagonal premium gradient bands */
+    linear-gradient(45deg, 
+      transparent 0%, 
+      transparent 30%, 
+      rgba(228, 87, 46, 0.04) 40%, 
+      rgba(255, 107, 61, 0.06) 50%, 
+      rgba(228, 87, 46, 0.04) 60%, 
+      transparent 70%, 
+      transparent 100%
+    ),
+    linear-gradient(-45deg, 
+      transparent 0%, 
+      transparent 40%, 
+      rgba(214, 69, 58, 0.03) 50%, 
+      transparent 60%, 
+      transparent 100%
+    );
+  background-size: 200% 200%;
+  animation: gradientMeshFlow 25s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes gradientMeshFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+    opacity: 0.5;
+  }
+  25% {
+    background-position: 100% 50%;
+    opacity: 0.7;
+  }
+  50% {
+    background-position: 50% 100%;
+    opacity: 0.6;
+  }
+  75% {
+    background-position: 0% 0%;
+    opacity: 0.8;
+  }
+}
+
+/* Subtle Grain Texture Overlay (1-3% opacity) - Layer 4 (top) */
+html::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Premium Layered Surface System - Enhanced for Gradient Background */
+.surface-base {
+  background: var(--color-bg-primary);
+}
+
+.surface-container {
+  background: linear-gradient(135deg, 
+    rgba(22, 22, 22, 0.95) 0%, 
+    rgba(22, 22, 22, 0.92) 100%
+  );
+  border: 1px solid rgba(228, 87, 46, 0.08);
+  box-shadow: 
+    var(--shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+}
+
+.surface-card {
+  background: linear-gradient(135deg, 
+    rgba(22, 22, 22, 0.98) 0%, 
+    rgba(31, 31, 31, 0.95) 100%
+  );
+  border: 1px solid rgba(228, 87, 46, 0.12);
+  box-shadow: 
+    var(--shadow-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 20px rgba(228, 87, 46, 0.05);
+  backdrop-filter: blur(12px);
+  transition: all var(--transition-standard);
+}
+
+.surface-card:hover {
+  border-color: rgba(228, 87, 46, 0.25);
+  box-shadow: 
+    var(--shadow-medium),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 30px rgba(228, 87, 46, 0.15);
+  transform: translateY(-2px);
+}
+
+.surface-elevated {
+  background: linear-gradient(135deg, 
+    rgba(31, 31, 31, 0.98) 0%, 
+    rgba(22, 22, 22, 0.95) 50%,
+    rgba(31, 31, 31, 0.98) 100%
+  );
+  border: 1px solid rgba(228, 87, 46, 0.15);
+  box-shadow: 
+    var(--shadow-medium),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 25px rgba(228, 87, 46, 0.08);
+  backdrop-filter: blur(16px);
+}
+
+/* Premium Entrance Animations - Consolidated */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-entrance {
+  animation: fadeInUp var(--transition-entrance) ease-out forwards;
+  opacity: 0;
+}
+
+.animate-entrance-delay-1 {
+  animation: fadeInUp var(--transition-entrance) ease-out 0.1s forwards;
+  opacity: 0;
+}
+
+.animate-entrance-delay-2 {
+  animation: fadeInUp var(--transition-entrance) ease-out 0.2s forwards;
+  opacity: 0;
+}
+
+/* Premium Hover States */
+.hover-lift {
+  transition: transform var(--transition-standard), box-shadow var(--transition-standard);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--shadow-medium);
+}
+
+.hover-accent {
+  transition: color var(--transition-standard), border-color var(--transition-standard);
+}
+
+.hover-accent:hover {
+  color: var(--color-accent-primary);
+  border-color: var(--color-accent-primary);
+}
+
+/* Performance Optimizations */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, video {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
 }

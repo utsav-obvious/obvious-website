@@ -106,30 +106,138 @@ export const designTokens = {
 } as const;
 
 /**
- * CSS Gradient Definitions
+ * CSS Gradient Definitions - Premium Collection
  */
 export const gradients = {
+  // Primary Accent Gradients
+  accent: `linear-gradient(
+    135deg,
+    #E4572E 0%,
+    #D6453A 100%
+  )`,
+  accentSubtle: `linear-gradient(
+    135deg,
+    rgba(228, 87, 46, 0.8) 0%,
+    rgba(214, 69, 58, 0.9) 100%
+  )`,
+  accentGlow: `linear-gradient(
+    135deg,
+    #FF6B3D 0%,
+    #E4572E 50%,
+    #D6453A 100%
+  )`,
+  
+  // Glass & Glossy Effects
   glass: `linear-gradient(
     135deg,
     rgba(245, 230, 211, 0.15) 0%,
     rgba(255, 229, 212, 0.25) 50%,
     rgba(228, 87, 46, 0.1) 100%
   )`,
-  accent: `linear-gradient(
-    135deg,
-    #E4572E 0%,
-    #D6453A 100%
-  )`,
   glassCard: `linear-gradient(
     135deg,
-    rgba(22, 22, 22, 0.9) 0%,
-    rgba(31, 31, 31, 0.8) 100%
+    rgba(22, 22, 22, 0.95) 0%,
+    rgba(31, 31, 31, 0.9) 100%
   )`,
+  glassElevated: `linear-gradient(
+    135deg,
+    rgba(31, 31, 31, 0.98) 0%,
+    rgba(22, 22, 22, 0.95) 50%,
+    rgba(31, 31, 31, 0.98) 100%
+  )`,
+  
+  // Overlay Gradients
   overlay: `linear-gradient(
     135deg,
     rgba(245, 230, 211, 0.05) 0%,
     rgba(255, 229, 212, 0.08) 50%,
     rgba(228, 87, 46, 0.03) 100%
+  )`,
+  overlayTop: `linear-gradient(
+    to bottom,
+    rgba(11, 11, 11, 0) 0%,
+    rgba(11, 11, 11, 0.6) 100%
+  )`,
+  overlayBottom: `linear-gradient(
+    to top,
+    rgba(11, 11, 11, 0.98) 0%,
+    rgba(11, 11, 11, 0.85) 40%,
+    rgba(11, 11, 11, 0.5) 70%,
+    rgba(11, 11, 11, 0.2) 100%
+  )`,
+  
+  // Ambient & Atmospheric
+  ambient: `linear-gradient(
+    135deg,
+    rgba(22, 22, 22, 0.8) 0%,
+    rgba(11, 11, 11, 0.95) 100%
+  )`,
+  atmosphericWarm: `linear-gradient(
+    135deg,
+    rgba(228, 87, 46, 0.03) 0%,
+    rgba(22, 22, 22, 0.95) 35%,
+    rgba(11, 11, 11, 1) 100%
+  )`,
+  atmosphericCool: `linear-gradient(
+    135deg,
+    rgba(22, 22, 22, 0.9) 0%,
+    rgba(11, 11, 11, 0.98) 50%,
+    rgba(15, 15, 15, 0.95) 100%
+  )`,
+  
+  // Shimmer & Shine (for hover states)
+  shimmer: `linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0) 100%
+  )`,
+  accentShimmer: `linear-gradient(
+    90deg,
+    rgba(228, 87, 46, 0) 0%,
+    rgba(228, 87, 46, 0.3) 50%,
+    rgba(228, 87, 46, 0) 100%
+  )`,
+  
+  // Radial Gradients
+  radialGlow: `radial-gradient(
+    circle at center,
+    rgba(228, 87, 46, 0.15) 0%,
+    rgba(228, 87, 46, 0.05) 50%,
+    rgba(228, 87, 46, 0) 100%
+  )`,
+  radialSpotlight: `radial-gradient(
+    ellipse at top,
+    rgba(228, 87, 46, 0.08) 0%,
+    rgba(22, 22, 22, 0) 60%
+  )`,
+  
+  // Button & CTA Gradients
+  buttonPrimary: `linear-gradient(
+    135deg,
+    #FF6B3D 0%,
+    #E4572E 50%,
+    #D6453A 100%
+  )`,
+  buttonHover: `linear-gradient(
+    135deg,
+    #FF7A4D 0%,
+    #F46435 50%,
+    #E4572E 100%
+  )`,
+  
+  // Section Backgrounds
+  sectionSubtle: `linear-gradient(
+    180deg,
+    rgba(22, 22, 22, 0.3) 0%,
+    rgba(31, 31, 31, 0.2) 100%
+  )`,
+  sectionPremium: `linear-gradient(
+    135deg,
+    rgba(228, 87, 46, 0.05) 0%,
+    rgba(22, 22, 22, 0.8) 20%,
+    rgba(11, 11, 11, 0.95) 60%,
+    rgba(22, 22, 22, 0.8) 100%
   )`,
 } as const;
 
