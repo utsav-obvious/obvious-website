@@ -1,251 +1,241 @@
 /**
  * Homepage
  * Route: /
- * Testing the design system setup and components
+ * 
+ * Complete homepage with Hero, Proof Strip, Video Rows, and CTAs.
+ * Uses local videos from /public/videos and /public/posters
  */
 
-import Link from "next/link";
+"use client";
+
 import {
-  Button,
-  Card,
-  Container,
-  Display,
-  Heading1,
-  Heading2,
-  Heading3,
-  Body,
-  BodyLarge,
-  BodySmall,
-  Caption,
-} from "@/components/ui";
+  Hero,
+  ProofStrip,
+  VideoRows,
+  MidPageCTA,
+} from "@/components/sections";
+import type { VideoRowData, ProofItem } from "@/components/sections";
+
+// Mock data - Replace with real data from content files
+const proofItems: ProofItem[] = [
+  { type: "metric", text: "120+ AI videos delivered" },
+  { type: "metric", text: "50+ brands trust us" },
+  { type: "platform", text: "Instagram, TikTok, YouTube" },
+  { type: "platform", text: "Meta, Google, LinkedIn" },
+  // Add logo items when you have logo images:
+  // { type: "logo", src: "/logos/client1.svg", alt: "Client 1" },
+];
+
+// Local video data from optimized folder
+// Videos should be copied to /public/videos and posters to /public/posters
+const videoRowsData: VideoRowData[] = [
+  {
+    title: "AI Ads That Convert",
+    videos: [
+      {
+        id: "samsung-2",
+        videoUrl: "/videos/0.  Samsung 2-tile.mp4",
+        posterUrl: "/posters/0.  Samsung 2-poster.webp",
+        title: "Samsung 2",
+      },
+      {
+        id: "samsung-v1",
+        videoUrl: "/videos/0.  Samsung_v1-tile.mp4",
+        posterUrl: "/posters/0.  Samsung_v1-poster.webp",
+        title: "Samsung v1",
+      },
+      {
+        id: "mokobara",
+        videoUrl: "/videos/0.1 Mokobara x Obvious-tile.mp4",
+        posterUrl: "/posters/0.1 Mokobara x Obvious-poster.webp",
+        title: "Mokobara x Obvious",
+      },
+      {
+        id: "ritu-kumar",
+        videoUrl: "/videos/01 Ritu Kumar x Obvious-tile.mp4",
+        posterUrl: "/posters/01 Ritu Kumar x Obvious-poster.webp",
+        title: "Ritu Kumar x Obvious",
+      },
+      {
+        id: "go-zero",
+        videoUrl: "/videos/02.Go Zero_Obvious-tile.mp4",
+        posterUrl: "/posters/02.Go Zero_Obvious-poster.webp",
+        title: "Go Zero x Obvious",
+      },
+      {
+        id: "veeba",
+        videoUrl: "/videos/0.02 Veeba Salsa by Obvious AI-tile.mp4",
+        posterUrl: "/posters/0.02 Veeba Salsa by Obvious AI-poster.webp",
+        title: "Veeba Salsa",
+      },
+      {
+        id: "centrepoint",
+        videoUrl: "/videos/0.03 CentrePoint by Obvious AI-tile.mp4",
+        posterUrl: "/posters/0.03 CentrePoint by Obvious AI-poster.webp",
+        title: "CentrePoint",
+      },
+      {
+        id: "arks-night",
+        videoUrl: "/videos/0.04 Arks Night by Obvious AI-tile.mp4",
+        posterUrl: "/posters/0.04 Arks Night by Obvious AI-poster.webp",
+        title: "Arks Night",
+      },
+    ],
+  },
+  {
+    title: "UGC-Style AI Videos",
+    videos: [
+      {
+        id: "airtel",
+        videoUrl: "/videos/17. Airtel x Obvious-tile.mp4",
+        posterUrl: "/posters/17. Airtel x Obvious-poster.webp",
+        title: "Airtel x Obvious",
+      },
+      {
+        id: "roinet-pet",
+        videoUrl: "/videos/10. Roinet Pet Insurance x Obvious-tile.mp4",
+        posterUrl: "/posters/10. Roinet Pet Insurance x Obvious-poster.webp",
+        title: "Roinet Pet Insurance",
+      },
+      {
+        id: "rabitat",
+        videoUrl: "/videos/11. Rabitat by Headway x Obvious-tile.mp4",
+        posterUrl: "/posters/11. Rabitat by Headway x Obvious-poster.webp",
+        title: "Rabitat by Headway",
+      },
+      {
+        id: "crompton",
+        videoUrl: "/videos/13. Crompton Ad by Obvious AI-tile.mp4",
+        posterUrl: "/posters/13. Crompton Ad by Obvious AI-poster.webp",
+        title: "Crompton",
+      },
+      {
+        id: "roinet",
+        videoUrl: "/videos/15. Roinet_Obvious-tile.mp4",
+        posterUrl: "/posters/15. Roinet_Obvious-poster.webp",
+        title: "Roinet",
+      },
+      {
+        id: "excel",
+        videoUrl: "/videos/16.Excel_Obvious-tile.mp4",
+        posterUrl: "/posters/16.Excel_Obvious-poster.webp",
+        title: "Excel x Obvious",
+      },
+    ],
+  },
+  {
+    title: "Product Showcases",
+    videos: [
+      {
+        id: "neemans-1",
+        videoUrl: "/videos/3. Neeman_s x Obvious 1-tile.mp4",
+        posterUrl: "/posters/3. Neeman_s x Obvious 1-poster.webp",
+        title: "Neeman's x Obvious 1",
+      },
+      {
+        id: "neemans-2",
+        videoUrl: "/videos/5. Neeman_s x Obvious 2-tile.mp4",
+        posterUrl: "/posters/5. Neeman_s x Obvious 2-poster.webp",
+        title: "Neeman's x Obvious 2",
+      },
+      {
+        id: "rpcl",
+        videoUrl: "/videos/4. RPCL X Obvious-tile.mp4",
+        posterUrl: "/posters/4. RPCL X Obvious-poster.webp",
+        title: "RPCL x Obvious",
+      },
+      {
+        id: "souled-store",
+        videoUrl: "/videos/6. Souled Store x Obvious-tile.mp4",
+        posterUrl: "/posters/6. Souled Store x Obvious-poster.webp",
+        title: "Souled Store",
+      },
+      {
+        id: "samsonite",
+        videoUrl: "/videos/05. Samsonite Sample ad-tile.mp4",
+        posterUrl: "/posters/05. Samsonite Sample ad-poster.webp",
+        title: "Samsonite",
+      },
+    ],
+  },
+  {
+    title: "Food & Beverages",
+    videos: [
+      {
+        id: "sting",
+        videoUrl: "/videos/1. Sting Energy Sample ad-tile.mp4",
+        posterUrl: "/posters/1. Sting Energy Sample ad-poster.webp",
+        title: "Sting Energy",
+      },
+      {
+        id: "upnourish",
+        videoUrl: "/videos/1. upnourish 4k -tile.mp4",
+        posterUrl: "/posters/1. upnourish 4k -poster.webp",
+        title: "Upnourish",
+      },
+      {
+        id: "ace-blend",
+        videoUrl: "/videos/Ace Blend-tile.mp4",
+        posterUrl: "/posters/Ace Blend-poster.webp",
+        title: "Ace Blend",
+      },
+      {
+        id: "tanishq",
+        videoUrl: "/videos/Tanishq by Obvious AI-tile.mp4",
+        posterUrl: "/posters/Tanishq by Obvious AI-poster.webp",
+        title: "Tanishq",
+      },
+    ],
+  },
+];
 
 export default function HomePage() {
+  const handleVideoClick = (
+    video: any,
+    rowIndex: number,
+    videoIndex: number
+  ) => {
+    console.log("Video clicked:", video, "Row:", rowIndex, "Index:", videoIndex);
+    // Navigate to case study page: `/work/${video.id}`
+    if (video.id) {
+      // window.location.href = `/work/${video.id}`;
+    }
+  };
+
   return (
     <main
       style={{
         backgroundColor: "var(--color-bg-primary)",
         color: "var(--color-text-primary)",
         minHeight: "100vh",
-        padding: "var(--space-5xl) 0",
       }}
     >
-      <Container>
-        <Display style={{ marginBottom: "var(--space-xl)" }}>
-          Obvious AI
-        </Display>
+      {/* Hero Section (Netflix-Style) */}
+      <Hero
+        valueProposition="AI-powered video creation for brands that convert"
+        credibilityLine="120+ videos delivered for leading brands across Instagram, TikTok, and YouTube"
+        ctaText="View Work"
+        backgroundVideo="/videos/0.  Samsung 2-tile.mp4"
+        backgroundPoster="/posters/0.  Samsung 2-poster.webp"
+        // Alternative: use backgroundImage instead of video
+        // backgroundImage="/posters/0.  Samsung 2-poster.webp"
+      />
 
-        <BodyLarge
-          style={{
-            color: "var(--color-text-secondary)",
-            marginBottom: "var(--space-lg)",
-          }}
-        >
-          Testing the design system setup and components
-        </BodyLarge>
+      {/* Proof Strip */}
+      <ProofStrip items={proofItems} />
 
-        <div style={{ marginBottom: "var(--space-3xl)", display: "flex", gap: "var(--space-md)", flexWrap: "wrap" }}>
-          <Link href="/test-videos" style={{ textDecoration: "none" }}>
-            <Button variant="primary" size="md">
-              Test Video Components
-            </Button>
-          </Link>
-          <Link href="/test-videos" style={{ textDecoration: "none" }}>
-            <Button variant="secondary" size="md">
-              Go to Video Test Page →
-            </Button>
-          </Link>
-        </div>
+      {/* Video Rows */}
+      <VideoRows rows={videoRowsData} onVideoClick={handleVideoClick} />
 
-        <div
-          style={{
-            display: "grid",
-            gap: "var(--space-xl)",
-            marginTop: "var(--space-3xl)",
-          }}
-        >
-          {/* Button Components */}
-          <section>
-            <Heading2 style={{ marginBottom: "var(--space-lg)" }}>
-              Buttons
-            </Heading2>
-            <Card>
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "var(--space-md)",
-                  alignItems: "center",
-                }}
-              >
-                <Button variant="primary" size="sm">
-                  Primary Small
-                </Button>
-                <Button variant="primary" size="md">
-                  Primary Medium
-                </Button>
-                <Button variant="primary" size="lg">
-                  Primary Large
-                </Button>
-                <Button variant="secondary" size="sm">
-                  Secondary Small
-                </Button>
-                <Button variant="secondary" size="md">
-                  Secondary Medium
-                </Button>
-                <Button variant="secondary" size="lg">
-                  Secondary Large
-                </Button>
-              </div>
-            </Card>
-          </section>
+      {/* Mid-Page CTA (after first row) */}
+      <MidPageCTA
+        text="Ready to see what we can create for you?"
+        ctaText="Book a Call"
+        ctaLink="/contact"
+      />
 
-          {/* Typography */}
-          <section>
-            <Heading2 style={{ marginBottom: "var(--space-lg)" }}>
-              Typography
-            </Heading2>
-            <Card>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--space-md)",
-                }}
-              >
-                <Display>Display Text</Display>
-                <Heading1>Heading 1</Heading1>
-                <Heading2>Heading 2</Heading2>
-                <Heading3>Heading 3</Heading3>
-                <BodyLarge>Body Large Text</BodyLarge>
-                <Body>Body Text</Body>
-                <BodySmall>Body Small Text</BodySmall>
-                <BodySmall secondary>Body Small (Secondary)</BodySmall>
-                <Caption>Caption Text</Caption>
-                <Caption muted>Caption Text (Muted)</Caption>
-              </div>
-            </Card>
-          </section>
-
-          {/* Cards */}
-          <section>
-            <Heading2 style={{ marginBottom: "var(--space-lg)" }}>
-              Cards
-            </Heading2>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-                gap: "var(--space-lg)",
-              }}
-            >
-              <Card>
-                <Heading3 style={{ marginBottom: "var(--space-sm)" }}>
-                  Standard Card
-                </Heading3>
-                <BodySmall secondary>
-                  This is a standard card with default styling.
-                </BodySmall>
-              </Card>
-              <Card hover>
-                <Heading3 style={{ marginBottom: "var(--space-sm)" }}>
-                  Card with Hover
-                </Heading3>
-                <BodySmall secondary>
-                  Hover over this card to see the lift effect.
-                </BodySmall>
-              </Card>
-            </div>
-          </section>
-
-          {/* Color Test */}
-          <section>
-            <Heading2 style={{ marginBottom: "var(--space-lg)" }}>
-              Design System Colors
-            </Heading2>
-            <Card>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "var(--space-md)",
-                  flexWrap: "wrap",
-                }}
-              >
-                <div
-                  style={{
-                    backgroundColor: "var(--color-accent-primary)",
-                    padding: "var(--space-md)",
-                    borderRadius: "var(--radius-md)",
-                    minWidth: "120px",
-                    textAlign: "center",
-                  }}
-                >
-                  <BodySmall>Accent Primary</BodySmall>
-                </div>
-                <div
-                  style={{
-                    backgroundColor: "var(--color-accent-secondary)",
-                    padding: "var(--space-md)",
-                    borderRadius: "var(--radius-md)",
-                    minWidth: "120px",
-                    textAlign: "center",
-                  }}
-                >
-                  <BodySmall>Accent Secondary</BodySmall>
-                </div>
-                <div
-                  style={{
-                    backgroundColor: "var(--color-bg-card)",
-                    border: "1px solid var(--color-text-secondary)",
-                    padding: "var(--space-md)",
-                    borderRadius: "var(--radius-md)",
-                    minWidth: "120px",
-                    textAlign: "center",
-                  }}
-                >
-                  <BodySmall>Card Background</BodySmall>
-                </div>
-              </div>
-            </Card>
-          </section>
-
-          {/* Spacing Test */}
-          <section>
-            <Heading2 style={{ marginBottom: "var(--space-lg)" }}>
-              Spacing Scale
-            </Heading2>
-            <Card>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--space-sm)",
-                }}
-              >
-                {["xs", "sm", "md", "lg", "xl", "2xl", "3xl"].map((size) => (
-                  <div
-                    key={size}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "var(--space-md)",
-                    }}
-                  >
-                    <BodySmall style={{ minWidth: "60px" }}>{size}:</BodySmall>
-                    <div
-                      style={{
-                        height: `var(--space-${size})`,
-                        backgroundColor: "var(--color-accent-primary)",
-                        borderRadius: "var(--radius-sm)",
-                        minWidth: "100px",
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </section>
-        </div>
-      </Container>
+      {/* More Video Rows (if applicable) */}
+      {/* Add additional rows here if needed */}
     </main>
   );
 }

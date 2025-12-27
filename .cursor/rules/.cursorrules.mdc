@@ -99,27 +99,27 @@ glass-dark: '#E4572E'      // Coral Red
 
 ```
 /frontend
-  /app
-    /(home)
+/app
+  /(home)
       page.tsx (or page.jsx)
-    /work
-      /[slug]
+  /work
+    /[slug]
         page.tsx (or page.jsx)
     layout.tsx
-  /components
-    /ui (base components)
-    /sections (page sections)
-    /video (video components)
-  /content
-    /cases
-      /{case-slug}/
-        index.md
-        videos.json
-  /lib
-    /utils
+/components
+  /ui (base components)
+  /sections (page sections)
+  /video (video components)
+/content
+  /cases
+    /{case-slug}/
+      index.md
+      videos.json
+/lib
+  /utils
     design-tokens.ts (or .js)
-  /public
-    /posters
+/public
+  /posters
 ```
 
 ## Content Structure
