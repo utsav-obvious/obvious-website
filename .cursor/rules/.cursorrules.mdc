@@ -5,8 +5,10 @@ alwaysApply: true
 # Cursor Rules for Obvious AI Website
 
 ## Project Overview
-- **Framework:** Next.js 14+ (App Router) with JavaScript
-- **Styling:** Tailwind CSS with custom design tokens
+- **Framework:** Next.js 16.1.1 (App Router) with TypeScript
+  - **Note:** Project is in `/frontend` directory
+  - **Note:** TypeScript is configured (rules prefer JS with JSDoc, but TS is already set up)
+- **Styling:** Tailwind CSS v4 with custom design tokens
 - **Hosting:** Vercel or Cloudflare Pages
 - **Video CDN:** AWS S3 + CloudFront CDN (manual uploads only)
 - **CMS:** Git-based (Markdown/JSON files)
@@ -32,7 +34,8 @@ alwaysApply: true
 - Poster images: < 50KB WebP
 
 ### Code Style
-- Use JavaScript with JSDoc for type documentation
+- **TypeScript is configured** (use TypeScript types instead of JSDoc)
+  - Original preference was JavaScript with JSDoc, but TypeScript is already set up
 - Prefer Server Components where possible (Next.js App Router)
 - Use React.memo for expensive renders
 - Lazy load video components
@@ -92,28 +95,31 @@ glass-dark: '#E4572E'      // Coral Red
 
 ## File Structure
 
+**All paths are relative to `/frontend` directory:**
+
 ```
-/app
-  /(home)
-    page.jsx
-  /work
-    /[slug]
-      page.jsx
-  layout.jsx
-/components
-  /ui (base components)
-  /sections (page sections)
-  /video (video components)
-/content
-  /cases
-    /{case-slug}/
-      index.md
-      videos.json
-/lib
-  /utils
-  design-tokens.js
-/public
-  /posters
+/frontend
+  /app
+    /(home)
+      page.tsx (or page.jsx)
+    /work
+      /[slug]
+        page.tsx (or page.jsx)
+    layout.tsx
+  /components
+    /ui (base components)
+    /sections (page sections)
+    /video (video components)
+  /content
+    /cases
+      /{case-slug}/
+        index.md
+        videos.json
+  /lib
+    /utils
+    design-tokens.ts (or .js)
+  /public
+    /posters
 ```
 
 ## Content Structure

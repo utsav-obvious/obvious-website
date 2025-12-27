@@ -11,51 +11,76 @@
 
 ## Phase 1: Project Setup & Infrastructure
 
-### 1.1 Initialize Next.js Project
-- [ ] Create Next.js 14+ project with App Router
-  ```bash
-  npx create-next-app@latest . --tailwind --app --no-src-dir
-  ```
-- [ ] Set up ESLint and Prettier
-- [ ] Configure path aliases (`@/components`, `@/lib`, etc.)
-- [ ] Set up JSDoc for type documentation
+### 1.1 Initialize Next.js Project ✅ COMPLETE
+- [x] Create Next.js 14+ project with App Router
+  - ✅ Project initialized in `/frontend` directory
+  - ✅ Next.js 16.1.1 with App Router
+  - ✅ TypeScript configured (Note: Rules prefer JS with JSDoc, but TS is already set up)
+  - ✅ Tailwind CSS v4 installed
+- [x] Set up ESLint
+  - ✅ ESLint configured with `eslint-config-next`
+- [x] Set up Prettier
+  - ✅ Prettier installed and configured
+  - ✅ Format scripts added to `package.json`
+  - ✅ `.prettierrc.json` and `.prettierignore` created
+- [x] Configure path aliases
+  - ✅ Path aliases configured in `tsconfig.json`: `@/*` → `./*`
+- [x] Set up type documentation
+  - ✅ TypeScript types are used (TypeScript is configured, so TS types replace JSDoc)
 
 ### 1.2 Design System Setup
-- [ ] Review `DESIGN_UX_GUIDELINES.md` for complete design system specifications
-- [ ] Create design tokens file (`lib/design-tokens.js`)
+- [x] Review `DESIGN_UX_GUIDELINES.md` for complete design system specifications
+- [x] Create design tokens file (`frontend/lib/design-tokens.ts`)
+  - ✅ Created with all design system tokens
   - Reference `DESIGN_UX_GUIDELINES.md` sections:
     - Color System (Section 2)
     - Typography (Section 3)
     - Spacing & Layout (Section 5)
     - Visual Elements & Effects (Section 4)
-- [ ] Configure Tailwind with custom colors from design doc
-- [ ] Set up font loading per typography guidelines
-- [ ] Create global CSS with design system variables
+- [x] Configure Tailwind with custom colors from design doc
+  - ✅ Tailwind v4 theme configured in `globals.css` with CSS variables
+- [x] Set up font loading per typography guidelines
+  - ✅ Layout updated to use Inter font (self-hosted)
+  - ✅ Font setup completed
+- [x] Create global CSS with design system variables
+  - ✅ All CSS variables defined
+  - ✅ Typography utilities created
+  - ✅ Focus states for accessibility
 - [ ] Implement component guidelines from design doc (Section 6)
+  - ⏳ Will be done in Phase 2: Core Components
 
-### 1.3 Project Structure
-- [ ] Create folder structure:
+### 1.3 Project Structure ✅ COMPLETE
+- [x] Create folder structure in `/frontend`:
+  - ✅ `/app/(home)/page.tsx` - Homepage route
+  - ✅ `/app/work/[slug]/page.tsx` - Dynamic case study route
+  - ✅ `/components/ui/` - Base components directory
+  - ✅ `/components/sections/` - Page sections directory
+  - ✅ `/components/video/` - Video components directory
+  - ✅ `/content/cases/` - Case studies content directory (with README)
+  - ✅ `/lib/utils/` - Utility functions directory
+  - ✅ `/public/posters/` - Poster images directory
   ```
-  /app
-    /(home)
-      page.jsx
-    /work
-      /[slug]
-        page.jsx
-    layout.jsx
-  /components
-    /ui (base components)
-    /sections (page sections)
-    /video (video components)
-  /content
-    /cases
-      /{case-slug}/
-        index.md
-        videos.json
-  /lib
-    /utils
-  /public
-    /posters
+  /frontend
+    /app
+      /(home)
+        page.tsx ✅
+      /work
+        /[slug]
+          page.tsx ✅
+      layout.tsx
+    /components
+      /ui ✅
+      /sections ✅
+      /video ✅
+    /content
+      /cases ✅
+        /{case-slug}/
+          index.md
+          videos.json
+    /lib
+      /utils ✅
+    /public
+      /posters ✅
   ```
 
 ### 1.4 Hosting Setup
@@ -197,9 +222,9 @@
 ## Phase 4: Case Study Pages
 
 ### 4.1 Content Structure
-- [ ] Create content folder structure:
+- [ ] Create content folder structure in `/frontend`:
   ```
-  /content/cases/
+  /frontend/content/cases/
     /ai-ads-that-convert/
       index.md
       videos.json
@@ -304,7 +329,7 @@
 ## Phase 6: Content Management
 
 ### 6.1 Content Loading Utilities
-- [ ] Create `lib/content.js`:
+- [ ] Create `frontend/lib/content.js` (or `.ts`):
   - `getAllCases()` - Get all case studies
   - `getCaseBySlug(slug)` - Get single case study
   - `getCaseVideos(slug)` - Get videos for case
@@ -491,7 +516,7 @@
 ### 10.3 Content Creation
 - [ ] Create case study Markdown files
 - [ ] Add CDN URLs to `videos.json` files
-- [ ] Add poster images to `/public/posters/`
+- [ ] Add poster images to `/frontend/public/posters/`
 - [ ] Verify all content loads correctly
 - [ ] Test case study pages
 
@@ -568,7 +593,7 @@
 ### Content Structure
 - Max 5 rows on homepage
 - Max 8-10 tiles per row
-- Case studies in `/content/cases/{slug}/`
+- Case studies in `/frontend/content/cases/{slug}/`
 
 ---
 
@@ -585,23 +610,23 @@
 ## Quick Start Commands
 
 ```bash
-# Initialize project
-npx create-next-app@latest . --tailwind --app
+# Navigate to frontend directory
+cd frontend
 
-# Install dependencies
+# Install dependencies (if not already installed)
 npm install
 
 # Run development server
 npm run dev
 
-# Optimize videos
+# Optimize videos (from root directory)
 node scripts/optimize-videos.js ./videos --type tile
 
 # Build for production
 npm run build
 
 # Deploy (after connecting to hosting)
-# Vercel: vercel deploy
+# Vercel: vercel deploy (from frontend directory)
 # Cloudflare Pages: Auto-deploy on push to main
 ```
 

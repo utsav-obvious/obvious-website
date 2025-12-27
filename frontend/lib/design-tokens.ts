@@ -1,0 +1,135 @@
+/**
+ * Design Tokens for Obvious AI Website
+ * Based on DESIGN_UX_GUIDELINES.md
+ */
+
+export const designTokens = {
+  colors: {
+    // Primary Background
+    bgPrimary: "#0B0B0B", // Charcoal Black - Deep, immersive
+    bgCard: "#161616", // Deep Graphite - Subtle elevation
+    bgElevated: "#1F1F1F", // Subtle elevation
+
+    // Accent Colors
+    accentPrimary: "#E4572E", // Obvious AI Orange - Vibrant, energetic
+    accentSecondary: "#D6453A", // Deep Coral - Warmer variant
+
+    // Text Colors
+    textPrimary: "#FFFFFF", // Pure White - Maximum contrast
+    textSecondary: "#B8B8B8", // Warm Light Gray - Subtle hierarchy
+    textMuted: "#808080", // Medium Gray
+
+    // Glass/Glossy Effect Colors (from logo outer border)
+    glassLight: "#F5E6D3", // Light Beige - Subtle highlight
+    glassMid: "#FFE5D4", // Faint Orange Tint - Warm transition
+    glassDark: "#E4572E", // Coral Red - Base color
+  },
+
+  typography: {
+    fontFamily: {
+      primary:
+        "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
+    },
+    fontSize: {
+      display: "3.5rem", // 56px
+      h1: "2.5rem", // 40px
+      h2: "2rem", // 32px
+      h3: "1.5rem", // 24px
+      bodyLg: "1.125rem", // 18px
+      body: "1rem", // 16px
+      bodySm: "0.875rem", // 14px
+      caption: "0.75rem", // 12px
+    },
+    fontWeight: {
+      display: 700,
+      h1: 700,
+      h2: 600,
+      h3: 600,
+      body: 400,
+    },
+    lineHeight: {
+      display: 1.1,
+      h1: 1.2,
+      h2: 1.3,
+      h3: 1.4,
+      bodyLg: 1.6,
+      body: 1.6,
+      bodySm: 1.5,
+      caption: 1.4,
+    },
+    letterSpacing: {
+      display: "-0.02em",
+      button: "0.05em",
+    },
+  },
+
+  spacing: {
+    xs: "0.25rem", // 4px
+    sm: "0.5rem", // 8px
+    md: "1rem", // 16px
+    lg: "1.5rem", // 24px
+    xl: "2rem", // 32px
+    "2xl": "3rem", // 48px
+    "3xl": "4rem", // 64px
+    "4xl": "6rem", // 96px
+    "5xl": "8rem", // 128px
+  },
+
+  borderRadius: {
+    sm: "8px",
+    md: "12px", // Standard (strict)
+    lg: "16px",
+    full: "9999px", // Pills, badges
+  },
+
+  breakpoints: {
+    sm: "640px", // Mobile landscape
+    md: "768px", // Tablet
+    lg: "1024px", // Desktop
+    xl: "1280px", // Large desktop
+    "2xl": "1536px", // Extra large
+  },
+
+  container: {
+    sm: "640px",
+    md: "768px",
+    lg: "1024px",
+    xl: "1280px",
+    "2xl": "1536px",
+  },
+
+  transitions: {
+    quick: "0.2s ease",
+    standard: "0.3s ease",
+    complex: "0.5s ease-out",
+  },
+} as const;
+
+/**
+ * CSS Gradient Definitions
+ */
+export const gradients = {
+  glass: `linear-gradient(
+    135deg,
+    rgba(245, 230, 211, 0.15) 0%,
+    rgba(255, 229, 212, 0.25) 50%,
+    rgba(228, 87, 46, 0.1) 100%
+  )`,
+  accent: `linear-gradient(
+    135deg,
+    #E4572E 0%,
+    #D6453A 100%
+  )`,
+  glassCard: `linear-gradient(
+    135deg,
+    rgba(22, 22, 22, 0.9) 0%,
+    rgba(31, 31, 31, 0.8) 100%
+  )`,
+  overlay: `linear-gradient(
+    135deg,
+    rgba(245, 230, 211, 0.05) 0%,
+    rgba(255, 229, 212, 0.08) 50%,
+    rgba(228, 87, 46, 0.03) 100%
+  )`,
+} as const;
+
