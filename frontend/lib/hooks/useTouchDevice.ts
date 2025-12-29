@@ -53,23 +53,12 @@ export const isTouchDevice = (): boolean => {
  * ```
  */
 export const useTouchDevice = (): TouchDeviceState => {
-  const [state, setState] = useState<TouchDeviceState>(() => {
-    // SSR-safe initial state
-    if (typeof window === 'undefined') {
-      return {
-        isTouch: false,
-        isCoarsePointer: false,
-        canHover: true,
-        maxTouchPoints: 0,
-      };
-    }
-
-    return {
-      isTouch: isTouchDevice(),
-      isCoarsePointer: window.matchMedia('(pointer: coarse)').matches,
-      canHover: window.matchMedia('(hover: hover)').matches,
-      maxTouchPoints: navigator.maxTouchPoints || 0,
-    };
+  // ALWAYS use SSR-safe defaults to avoid hydration mismatch
+  const [state, setState] = useState<TouchDeviceState>({
+    isTouch: false,          // Default to desktop
+    isCoarsePointer: false,
+    canHover: true,
+    maxTouchPoints: 0,
   });
 
   useEffect(() => {

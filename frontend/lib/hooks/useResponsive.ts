@@ -61,38 +61,19 @@ interface ResponsiveState {
  * ```
  */
 export const useResponsive = (): ResponsiveState => {
-  const [state, setState] = useState<ResponsiveState>(() => {
-    // SSR-safe initial state
-    if (typeof window === 'undefined') {
-      return {
-        width: 0,
-        height: 0,
-        isMobile: false,
-        isMobileLandscape: false,
-        isTablet: false,
-        isDesktop: false,
-        isLargeDesktop: false,
-        breakpoint: 'xs',
-        isAbove: () => false,
-        isBelow: () => true,
-      };
-    }
-
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    return {
-      width,
-      height,
-      isMobile: width < BREAKPOINTS.sm,
-      isMobileLandscape: width >= BREAKPOINTS.sm && width < BREAKPOINTS.md,
-      isTablet: width >= BREAKPOINTS.md && width < BREAKPOINTS.lg,
-      isDesktop: width >= BREAKPOINTS.lg,
-      isLargeDesktop: width >= BREAKPOINTS.xl,
-      breakpoint: getBreakpoint(width),
-      isAbove: (breakpoint: Breakpoint) => width >= BREAKPOINTS[breakpoint],
-      isBelow: (breakpoint: Breakpoint) => width < BREAKPOINTS[breakpoint],
-    };
+  // ALWAYS start with SSR-safe defaults to avoid hydration mismatch
+  // This ensures server HTML matches client's first render
+  const [state, setState] = useState<ResponsiveState>({
+    width: 0,
+    height: 0,
+    isMobile: false,
+    isMobileLandscape: false,
+    isTablet: false,
+    isDesktop: false,
+    isLargeDesktop: false,
+    breakpoint: 'xs',
+    isAbove: () => false,
+    isBelow: () => true,
   });
 
   useEffect(() => {

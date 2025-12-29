@@ -17,9 +17,10 @@
 
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo } from "react";
 import { VideoTile, VideoTileProps } from "./VideoTile";
 import { Heading2 } from "@/components/ui/Typography";
+import { useResponsive, useTouchDevice } from "@/lib/hooks";
 
 export interface VideoRowVideo extends Omit<VideoTileProps, "onClick"> {
   /**
@@ -77,6 +78,57 @@ export const VideoRow = React.memo<VideoRowProps>(
     const [isScrolling, setIsScrolling] = useState(false);
     const [showLeftArrow, setShowLeftArrow] = useState(false);
     const [showRightArrow, setShowRightArrow] = useState(true);
+    const [isMounted, setIsMounted] = useState(false); // For SSR safety
+    
+    // Responsive hooks
+    const { isMobile, isTablet, width } = useResponsive();
+    const { isTouch, canHover } = useTouchDevice();
+
+    // SSR safety
+    useEffect(() => {
+      setIsMounted(true);
+    }, []);
+
+    // Responsive sizing logic for tiles
+    const responsiveTileSize = useMemo(() => {
+      if (!isMounted) {
+        // SSR defaults - always render as desktop to avoid hydration mismatch
+        return {
+          width: "300px",
+          height: "200px",
+          gap: "var(--space-md)",
+          padding: "var(--space-lg)",
+        };
+      }
+
+      // Mobile: Larger tiles for better visibility
+      if (isMobile) {
+        return {
+          width: width < 480 ? "75vw" : "60vw", // Larger tiles on mobile
+          height: width < 480 ? "200px" : "220px",
+          gap: "var(--space-md)",
+          padding: "var(--space-md)",
+        };
+      }
+
+      // Tablet: Medium tiles
+      if (isTablet) {
+        return {
+          width: "45vw",
+          height: "240px",
+          gap: "var(--space-lg)",
+          padding: "var(--space-lg)",
+        };
+      }
+
+      // Desktop: Use provided props or defaults
+      return {
+        width: tileWidth,
+        height: containerHeight,
+        gap: gap,
+        padding: padding,
+      };
+    }, [isMounted, isMobile, isTablet, width, tileWidth, containerHeight, gap, padding]);
 
     // Check scroll position to show/hide arrows
     const updateArrowVisibility = () => {
@@ -155,15 +207,23 @@ export const VideoRow = React.memo<VideoRowProps>(
     }, [title]);
 
     const containerStyles: React.CSSProperties = {
-      marginBottom: "var(--z-space-3xl)",
+      marginBottom: isMounted && isMobile 
+        ? "var(--space-mobile-3xl)" 
+        : "var(--z-space-3xl)",
     };
 
     const titleStyles: React.CSSProperties = {
-      marginLeft: "var(--space-lg)",
-      padding: "var(--space-sm) var(--space-lg)",
-      fontSize: "var(--font-size-body-lg)",
+      marginLeft: isMounted && isMobile 
+        ? responsiveTileSize.padding // Match scroll container padding for alignment
+        : "var(--space-lg)",
+      padding: isMounted && isMobile 
+        ? "6px 12px" // Compact padding for mobile: 6px vertical, 12px horizontal
+        : "var(--space-sm) var(--space-lg)",
+      fontSize: isMounted && isMobile 
+        ? "1.125rem" // Direct value for mobile: 18px
+        : "var(--font-size-body-lg)",
       fontWeight: 700,
-      letterSpacing: "0.05em",
+      letterSpacing: isMounted && isMobile ? "0.03em" : "0.05em",
       color: "var(--color-text-primary)",
       textTransform: "uppercase",
       background: "var(--gradient-accent)",
@@ -181,20 +241,23 @@ export const VideoRow = React.memo<VideoRowProps>(
       overflowY: "hidden",
       scrollSnapType: "x mandatory",
       scrollBehavior: "smooth",
-      gap,
-      paddingLeft: padding,
-      paddingRight: padding,
-      paddingTop: "var(--space-sm)",
-      paddingBottom: "var(--space-md)",
-      scrollbarWidth: "thin",
-      scrollbarColor: "var(--color-accent-primary) transparent",
+      gap: responsiveTileSize.gap,
+      paddingLeft: responsiveTileSize.padding,
+      paddingRight: responsiveTileSize.padding,
+      paddingTop: isMounted && isMobile 
+        ? "var(--space-mobile-sm)" 
+        : "var(--space-sm)",
+      paddingBottom: isMounted && isMobile 
+        ? "var(--space-mobile-lg)" 
+        : "var(--space-md)",
+      scrollbarWidth: "none", // Force hide on Firefox
       WebkitOverflowScrolling: "touch",
-      scrollPaddingLeft: padding,
+      scrollPaddingLeft: responsiveTileSize.padding,
     };
 
     const tileContainerStyles: React.CSSProperties = {
       flex: "0 0 auto",
-      width: tileWidth,
+      width: responsiveTileSize.width,
       scrollSnapAlign: "start",
     };
 
@@ -203,20 +266,20 @@ export const VideoRow = React.memo<VideoRowProps>(
       top: "50%",
       transform: "translateY(-50%)",
       zIndex: 10,
-      width: "48px",
-      height: "48px",
+      width: isMounted && isMobile ? "36px" : "48px",
+      height: isMounted && isMobile ? "36px" : "48px",
       borderRadius: "50%",
       backgroundColor: "rgba(11, 11, 11, 0.9)",
       backdropFilter: "blur(10px)",
       border: "2px solid var(--color-accent-primary)",
       color: "var(--color-text-primary)",
-      display: "flex",
+      display: (isMounted && isTouch) ? "none" : "flex", // Hide arrows on touch devices
       alignItems: "center",
       justifyContent: "center",
       cursor: "pointer",
       transition: "var(--transition-standard)",
       opacity: isScrolling ? 0.5 : 1,
-      fontSize: "20px",
+      fontSize: isMounted && isMobile ? "16px" : "20px",
       fontWeight: 600,
       boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
     };
@@ -260,7 +323,11 @@ export const VideoRow = React.memo<VideoRowProps>(
     return (
       <div style={containerStyles}>
         {title && (
-          <div style={{ marginBottom: "var(--z-space-lg)" }}>
+          <div style={{ 
+            marginBottom: isMounted && isMobile 
+              ? "var(--space-mobile-lg)" 
+              : "var(--space-xl)" 
+          }}>
             <Heading2 className="video-row-title" style={titleStyles}>
               {title}
             </Heading2>
@@ -292,7 +359,7 @@ export const VideoRow = React.memo<VideoRowProps>(
             <div key={video.id || index} style={tileContainerStyles}>
               <VideoTile
                 {...video}
-                containerHeight={containerHeight}
+                containerHeight={responsiveTileSize.height}
                 onClick={() => onVideoClick?.(video, index)}
               />
             </div>
@@ -317,34 +384,35 @@ export const VideoRow = React.memo<VideoRowProps>(
         {/* Custom Scrollbar Styles */}
         <style>{`
           ${arrowHoverStyles}
+          
+          /* Completely hide scrollbar on all devices */
           .video-row-scroll::-webkit-scrollbar {
-            height: 8px;
+            width: 0 !important;
+            height: 0 !important;
+            display: none !important;
           }
-          .video-row-scroll::-webkit-scrollbar-track {
-            background: transparent;
-          }
-          .video-row-scroll::-webkit-scrollbar-thumb {
-            background: var(--color-accent-primary);
-            border-radius: 4px;
-          }
-          .video-row-scroll::-webkit-scrollbar-thumb:hover {
-            background: var(--color-accent-secondary);
+          .video-row-scroll {
+            scrollbar-width: none !important; /* Firefox */
+            -ms-overflow-style: none !important; /* IE and Edge */
           }
           
-          /* Mobile responsive title */
-          @media (max-width: 768px) {
-            .video-row-title {
-              font-size: clamp(0.875rem, 4vw, 1.125rem) !important;
-              padding: var(--space-xs) var(--space-md) !important;
-              letter-spacing: 0.04em !important;
+          /* Desktop: Show very subtle scrollbar on hover */
+          @media (min-width: 1024px) and (hover: hover) {
+            .video-row-scroll:hover::-webkit-scrollbar {
+              display: block !important;
+              height: 4px !important;
+              width: 0 !important;
             }
-          }
-          
-          /* Extra small screens */
-          @media (max-width: 480px) {
-            .video-row-title {
-              margin-left: var(--space-md) !important;
-              padding: var(--space-xs) var(--space-sm) !important;
+            .video-row-scroll:hover::-webkit-scrollbar-track {
+              background: rgba(255, 255, 255, 0.03) !important;
+              border-radius: 2px !important;
+            }
+            .video-row-scroll:hover::-webkit-scrollbar-thumb {
+              background: rgba(228, 87, 46, 0.4) !important;
+              border-radius: 2px !important;
+            }
+            .video-row-scroll:hover::-webkit-scrollbar-thumb:hover {
+              background: rgba(228, 87, 46, 0.6) !important;
             }
           }
         `}</style>

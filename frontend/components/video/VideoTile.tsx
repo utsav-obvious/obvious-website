@@ -18,6 +18,7 @@
 
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
+import { useTouchDevice, useConnectionAware } from "@/lib/hooks";
 
 export interface VideoTileProps {
   /**
@@ -70,22 +71,39 @@ export const VideoTile = React.memo<VideoTileProps>(
     const [isLoading, setIsLoading] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [shouldPlay, setShouldPlay] = useState(false);
+    const [isTapped, setIsTapped] = useState(false);
+    
+    // Phase 4: Touch device and connection detection
+    const { isTouch, canHover } = useTouchDevice();
+    const { getVideoQuality, isSlowConnection } = useConnectionAware();
 
-    // Intersection Observer for lazy loading
+    // Phase 4: Optimized Intersection Observer for lazy loading
+    // Connection-aware rootMargin
     useEffect(() => {
       const container = containerRef.current;
       if (!container) return;
+
+      // Adjust loading distance based on connection speed
+      const loadingMargin = isSlowConnection ? "20px" : "100px";
 
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               setIsInViewport(true);
+            } else {
+              // Unload video when far out of viewport to save memory
+              setIsInViewport(false);
+              setShouldPlay(false);
+              if (videoRef.current) {
+                videoRef.current.pause();
+                videoRef.current.currentTime = 0;
+              }
             }
           });
         },
         {
-          rootMargin: "50px", // Start loading 50px before entering viewport
+          rootMargin: loadingMargin, // Connection-aware loading distance
           threshold: 0.1,
         }
       );
@@ -95,14 +113,16 @@ export const VideoTile = React.memo<VideoTileProps>(
       return () => {
         observer.disconnect();
       };
-    }, []);
+    }, [isSlowConnection]);
 
-    // Determine if video should play
+    // Autoplay on all devices when video enters viewport
+    // Netflix-style autoplay for both mobile and desktop
     useEffect(() => {
-      setShouldPlay(isInViewport && (isHovered || isInViewport));
-    }, [isInViewport, isHovered]);
+      // All devices: autoplay when in viewport
+      setShouldPlay(isInViewport);
+    }, [isInViewport]);
 
-    // Handle video loading and playback
+    // Phase 4: Handle video loading and playback with error fallback
     useEffect(() => {
       const video = videoRef.current;
       if (!video || !shouldPlay || hasError) return;
@@ -111,13 +131,18 @@ export const VideoTile = React.memo<VideoTileProps>(
         setIsLoading(false);
         video.play().catch((error) => {
           console.warn("Video autoplay failed:", error);
+          // Phase 4: Fallback to poster on error
           setHasError(true);
+          setShouldPlay(false);
         });
       };
 
       const handleError = () => {
+        // Phase 4: Error fallback - show poster
+        console.warn("Video loading error, falling back to poster");
         setHasError(true);
         setIsLoading(false);
+        setShouldPlay(false);
       };
 
       const handleLoadStart = () => {
@@ -140,17 +165,43 @@ export const VideoTile = React.memo<VideoTileProps>(
       };
     }, [shouldPlay, hasError]);
 
-    // Handle hover (desktop only)
+    // Phase 4: Handle hover (desktop only)
     const handleMouseEnter = () => {
-      setIsHovered(true);
+      if (canHover && !isTouch) {
+        setIsHovered(true);
+      }
     };
 
     const handleMouseLeave = () => {
-      setIsHovered(false);
-      if (videoRef.current) {
-        videoRef.current.pause();
-        videoRef.current.currentTime = 0;
+      if (canHover && !isTouch) {
+        setIsHovered(false);
+        if (videoRef.current) {
+          videoRef.current.pause();
+          videoRef.current.currentTime = 0;
+        }
       }
+    };
+
+    // Phase 4: Handle touch interactions
+    const handleTouchStart = (e: React.TouchEvent) => {
+      if (isTouch) {
+        // Prevent default to avoid triggering mouse events
+        e.stopPropagation();
+        setIsTapped(true);
+        
+        // Auto-stop after 3 seconds
+        setTimeout(() => {
+          setIsTapped(false);
+          if (videoRef.current) {
+            videoRef.current.pause();
+            videoRef.current.currentTime = 0;
+          }
+        }, 3000);
+      }
+    };
+
+    const handleTouchEnd = () => {
+      // Keep tapped state for the duration set in handleTouchStart
     };
 
     const containerStyles: React.CSSProperties = {
@@ -166,11 +217,21 @@ export const VideoTile = React.memo<VideoTileProps>(
       transition: "all var(--transition-standard)",
     };
 
-    const hoverStyles: React.CSSProperties = isHovered
+    // Phase 4: Hover and tap feedback styles
+    const interactionStyles: React.CSSProperties = (isHovered || isTapped)
       ? {
           border: "1px solid var(--color-accent-primary)",
           boxShadow: "0 8px 32px rgba(228, 87, 46, 0.3), 0 0 40px rgba(228, 87, 46, 0.15)",
-          transform: "translateY(-4px)",
+          transform: isTouch ? "scale(0.98)" : "translateY(-4px)", // Scale on touch, lift on hover
+        }
+      : {};
+    
+    // Phase 4: Active state for tap feedback
+    const [isActive, setIsActive] = useState(false);
+    const activeStyles: React.CSSProperties = isActive && isTouch
+      ? {
+          transform: "scale(0.95)",
+          transition: "transform 0.1s ease",
         }
       : {};
 
@@ -197,9 +258,13 @@ export const VideoTile = React.memo<VideoTileProps>(
     return (
       <div
         ref={containerRef}
-        style={{ ...containerStyles, ...hoverStyles }}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        style={{ ...containerStyles, ...interactionStyles, ...activeStyles }}
+        onMouseEnter={canHover ? handleMouseEnter : undefined}
+        onMouseLeave={canHover ? handleMouseLeave : undefined}
+        onTouchStart={isTouch ? handleTouchStart : undefined}
+        onTouchEnd={isTouch ? handleTouchEnd : undefined}
+        onTouchStartCapture={() => isTouch && setIsActive(true)}
+        onTouchEndCapture={() => isTouch && setIsActive(false)}
         onClick={onClick}
         role={onClick ? "button" : undefined}
         tabIndex={onClick ? 0 : undefined}
@@ -211,8 +276,8 @@ export const VideoTile = React.memo<VideoTileProps>(
         }}
         aria-label={title || "Video tile"}
       >
-        {/* Poster Image */}
-        {!shouldPlay && (
+        {/* Phase 4: Poster Image - Always show as fallback */}
+        {(!shouldPlay || hasError) && (
           <div
             style={{
               position: "absolute",
@@ -236,7 +301,7 @@ export const VideoTile = React.memo<VideoTileProps>(
           </div>
         )}
 
-        {/* Video Element */}
+        {/* Phase 4: Video Element with connection-aware loading */}
         {isInViewport && !hasError && (
           <video
             ref={videoRef}
@@ -244,9 +309,12 @@ export const VideoTile = React.memo<VideoTileProps>(
             muted
             loop
             playsInline
-            preload="none"
+            preload={isSlowConnection ? "none" : "metadata"} // Connection-aware preload
             style={videoStyles}
             aria-label={title || "Video"}
+            // iOS Safari specific attributes
+            webkit-playsinline="true"
+            x-webkit-airplay="allow"
           />
         )}
 

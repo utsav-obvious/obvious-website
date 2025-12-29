@@ -212,7 +212,7 @@ export default function HomePage() {
       {/* Hero Section (Netflix-Style) with Video Tiles */}
       <Hero
         valueProposition="Create {rotate} with AI for brands that convert"
-        rotatingTexts={["UGC content", "explainer videos", "product features", "video ads", "AI avatars"]}
+        rotatingTexts={["UGC content", "explainer videos", "product ads", "augmented testimonials", "AI avatars"]}
         backgroundVideo="/videos/0.  Samsung 2-tile.mp4"
         backgroundPoster="/posters/0.  Samsung 2-poster.webp"
         featuredVideos={videoRowsData[0].videos}

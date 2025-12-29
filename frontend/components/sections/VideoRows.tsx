@@ -16,8 +16,11 @@
  * />
  */
 
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import { VideoRow, VideoRowVideo } from "@/components/video";
+import { useResponsive } from "@/lib/hooks";
 
 export interface VideoRowData {
   /**
@@ -55,10 +58,25 @@ export interface VideoRowsProps {
 
 export const VideoRows = React.memo<VideoRowsProps>(
   ({ rows, onVideoClick, className = "" }) => {
+    const { isMobile, isTablet } = useResponsive();
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+      setIsMounted(true);
+    }, []);
+
     const containerStyles: React.CSSProperties = {
       position: "relative",
-      paddingTop: "var(--z-space-3xl)",
-      paddingBottom: "var(--z-space-3xl)",
+      paddingTop: isMounted && isMobile 
+        ? "var(--space-mobile-3xl)" 
+        : isMounted && isTablet 
+          ? "var(--space-2xl)" 
+          : "var(--z-space-3xl)",
+      paddingBottom: isMounted && isMobile 
+        ? "var(--space-mobile-3xl)" 
+        : isMounted && isTablet 
+          ? "var(--space-2xl)" 
+          : "var(--z-space-3xl)",
       background: "transparent", // Allow page-level gradients to show through
     };
 
@@ -67,12 +85,12 @@ export const VideoRows = React.memo<VideoRowsProps>(
       top: "20%",
       left: "50%",
       transform: "translateX(-50%)",
-      width: "80%",
-      height: "60%",
+      width: isMounted && isMobile ? "95%" : "80%",
+      height: isMounted && isMobile ? "70%" : "60%",
       background: "var(--gradient-radial-glow)",
-      opacity: 0.25, // Increased opacity to enhance orange glow
+      opacity: isMounted && isMobile ? 0.2 : 0.25, // Slightly reduced on mobile
       pointerEvents: "none",
-      filter: "blur(80px)",
+      filter: isMounted && isMobile ? "blur(60px)" : "blur(80px)",
       zIndex: 0,
     };
 
