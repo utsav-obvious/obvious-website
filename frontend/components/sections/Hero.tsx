@@ -20,6 +20,8 @@
 import React, { useRef, useState, useEffect } from "react";
 import { Container, Display, BodyLarge, Button, RotatingText } from "@/components/ui";
 import { VideoRow, VideoRowVideo } from "@/components/video/VideoRow";
+import { VideoTile } from "@/components/video/VideoTile";
+import { useResponsive, getResponsiveTileSize } from "@/lib/hooks";
 
 export interface HeroProps {
   /**
@@ -85,6 +87,16 @@ export const Hero = React.memo<HeroProps>(
   }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [isVideoReady, setIsVideoReady] = useState(false);
+    const [isMounted, setIsMounted] = useState(false);
+    
+    // Phase 2: Responsive hooks
+    const { isMobile, isTablet, width } = useResponsive();
+    const responsiveTileSize = getResponsiveTileSize(width);
+
+    // Fix hydration mismatch: Only apply responsive styles after mount
+    useEffect(() => {
+      setIsMounted(true);
+    }, []);
 
     // Handle video loading
     useEffect(() => {
@@ -120,10 +132,30 @@ export const Hero = React.memo<HeroProps>(
       }
     };
 
+    // Phase 2: Responsive hero height
+    // Mobile: auto with proper min-height, Desktop: 100vh
+    // Use isMounted to prevent hydration mismatch
+    const getHeroHeight = () => {
+      if (!isMounted) {
+        // SSR: Use default desktop values
+        return featuredVideos ? "100vh" : "65vh";
+      }
+      if (featuredVideos) {
+        // Mobile: auto (natural height) with minHeight, Desktop: full viewport
+        return isMobile ? "auto" : "100vh";
+      }
+      return isMobile ? "60vh" : "65vh";
+    };
+
     const heroStyles: React.CSSProperties = {
       position: "relative",
       width: "100%",
-      minHeight: featuredVideos ? "100vh" : "65vh", // Full height when videos present
+      minHeight: getHeroHeight(),
+      // Add extra min-height for mobile when videos are present
+      ...(isMounted && isMobile && featuredVideos && {
+        minHeight: "100vh",
+        paddingTop: "var(--space-3xl)", // Add top padding for better spacing
+      }),
       display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
@@ -174,14 +206,50 @@ export const Hero = React.memo<HeroProps>(
       opacity: 0.6,
     };
 
+    // Phase 2: Responsive padding/spacing
+    // Mobile: Reduced padding (16px)
+    // Tablet: Medium padding (24px)
+    // Desktop: Full padding (48px/24px)
+    // Use isMounted to prevent hydration mismatch
+    const getContentPadding = () => {
+      if (!isMounted) {
+        // SSR: Use default desktop values
+        return {
+          paddingBottom: featuredVideos ? "var(--space-md)" : "var(--z-space-2xl)",
+          paddingTop: featuredVideos ? "0" : "var(--z-space-3xl)",
+          paddingLeft: "var(--space-2xl)",
+          paddingRight: "var(--space-lg)",
+        };
+      }
+      if (isMobile) {
+        return {
+          paddingBottom: featuredVideos ? "var(--space-xl)" : "var(--space-mobile-2xl)", // Increased spacing before video grid
+          paddingTop: featuredVideos ? "0" : "var(--space-mobile-3xl)",
+          paddingLeft: "var(--space-md)",
+          paddingRight: "var(--space-md)",
+        };
+      }
+      if (isTablet) {
+        return {
+          paddingBottom: featuredVideos ? "var(--space-md)" : "var(--space-2xl)",
+          paddingTop: featuredVideos ? "0" : "var(--space-3xl)",
+          paddingLeft: "var(--space-xl)",
+          paddingRight: "var(--space-lg)",
+        };
+      }
+      return {
+        paddingBottom: featuredVideos ? "var(--space-md)" : "var(--z-space-2xl)",
+        paddingTop: featuredVideos ? "0" : "var(--z-space-3xl)",
+        paddingLeft: "var(--space-2xl)",
+        paddingRight: "var(--space-lg)",
+      };
+    };
+
     const contentStyles: React.CSSProperties = {
       position: "relative",
       zIndex: 3,
       width: "100%",
-      paddingBottom: featuredVideos ? "var(--space-md)" : "var(--z-space-2xl)",
-      paddingTop: featuredVideos ? "0" : "var(--z-space-3xl)",
-      paddingLeft: "var(--space-2xl)",
-      paddingRight: "var(--space-lg)",
+      ...getContentPadding(),
     };
 
     const videoRowContainerStyles: React.CSSProperties = {
@@ -196,17 +264,28 @@ export const Hero = React.memo<HeroProps>(
       textAlign: "left",
     };
 
+    // Phase 2: Fluid typography for hero text
+    // Uses CSS variables for automatic scaling
+    // Use isMounted to prevent hydration mismatch
     const valuePropStyles: React.CSSProperties = {
-      marginBottom: "var(--space-lg)", // Reduced for compact hero
-      textShadow: "2px 2px 12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.5)",
+      marginBottom: (isMounted && isMobile) ? "var(--space-md)" : "var(--space-lg)",
+      textShadow: (isMounted && isMobile)
+        ? "2px 2px 16px rgba(0, 0, 0, 0.95), 0 0 40px rgba(0, 0, 0, 0.7)" // Stronger shadow on mobile
+        : "2px 2px 12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.5)",
       lineHeight: "1.1",
+      fontSize: "var(--font-size-display-fluid)", // Fluid typography
+      letterSpacing: (isMounted && isMobile) 
+        ? "var(--letter-spacing-display-mobile)" 
+        : "var(--letter-spacing-display)",
     };
 
     const credibilityStyles: React.CSSProperties = {
       color: "var(--color-text-secondary)",
-      marginBottom: ctaText ? "var(--space-xl)" : "var(--space-lg)", // Reduced for compact hero
+      marginBottom: ctaText 
+        ? ((isMounted && isMobile) ? "var(--space-lg)" : "var(--space-xl)") 
+        : ((isMounted && isMobile) ? "var(--space-md)" : "var(--space-lg)"),
       textShadow: "1px 1px 6px rgba(0, 0, 0, 0.8)",
-      fontSize: "var(--font-size-body-lg)",
+      fontSize: (isMounted && isMobile) ? "var(--font-size-body)" : "var(--font-size-body-lg)",
     };
 
     const ctaWrapperStyles: React.CSSProperties = {
@@ -298,15 +377,48 @@ export const Hero = React.memo<HeroProps>(
         </Container>
 
         {/* Featured Video Row - No title */}
+        {/* Phase 2: Mobile: 2x2 grid, Desktop: Horizontal scroll */}
         {featuredVideos && featuredVideos.length > 0 && (
           <div id="hero-featured-videos" style={videoRowContainerStyles}>
-            <VideoRow
-              title=""
-              videos={featuredVideos}
-              containerHeight="220px"
-              tileWidth="280px"
-              onVideoClick={onFeaturedVideoClick}
-            />
+            {isMounted && isMobile ? (
+              // Mobile: 2x2 Grid Layout
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '16px', // Increased from 12px for better visual separation
+                padding: responsiveTileSize.padding,
+                maxWidth: '100%',
+              }}>
+                {featuredVideos.slice(0, 4).map((video, index) => (
+                  <div
+                    key={video.id || index}
+                    style={{
+                      width: '100%',
+                      aspectRatio: '16/9',
+                      overflow: 'hidden',
+                      borderRadius: 'var(--radius-md)',
+                    }}
+                  >
+                    <VideoTile
+                      {...video}
+                      containerHeight="100%"
+                      onClick={() => onFeaturedVideoClick?.(video, index)}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              // Desktop: Horizontal Scroll (SSR default)
+              <VideoRow
+                title=""
+                videos={featuredVideos}
+                containerHeight={isMounted ? responsiveTileSize.height : "220px"}
+                tileWidth={isMounted ? responsiveTileSize.width : "280px"}
+                gap={isMounted ? responsiveTileSize.gap : "24px"}
+                padding={isMounted ? responsiveTileSize.padding : "24px"}
+                onVideoClick={onFeaturedVideoClick}
+              />
+            )}
           </div>
         )}
 
@@ -328,3 +440,4 @@ export const Hero = React.memo<HeroProps>(
 );
 
 Hero.displayName = "Hero";
+

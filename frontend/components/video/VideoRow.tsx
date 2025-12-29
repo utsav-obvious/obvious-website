@@ -53,6 +53,11 @@ export interface VideoRowProps {
    */
   gap?: string;
   /**
+   * Horizontal padding for the scroll container
+   * @default "var(--space-lg)"
+   */
+  padding?: string;
+  /**
    * Click handler for video tiles
    */
   onVideoClick?: (video: VideoRowVideo, index: number) => void;
@@ -65,6 +70,7 @@ export const VideoRow = React.memo<VideoRowProps>(
     containerHeight = "200px",
     tileWidth = "300px",
     gap = "var(--space-md)",
+    padding = "var(--space-lg)",
     onVideoClick,
   }) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -175,14 +181,15 @@ export const VideoRow = React.memo<VideoRowProps>(
       overflowY: "hidden",
       scrollSnapType: "x mandatory",
       scrollBehavior: "smooth",
-      gap: "var(--space-lg)",
-      paddingLeft: "var(--space-lg)",
-      paddingRight: "var(--space-lg)",
+      gap,
+      paddingLeft: padding,
+      paddingRight: padding,
       paddingTop: "var(--space-sm)",
       paddingBottom: "var(--space-md)",
       scrollbarWidth: "thin",
       scrollbarColor: "var(--color-accent-primary) transparent",
       WebkitOverflowScrolling: "touch",
+      scrollPaddingLeft: padding,
     };
 
     const tileContainerStyles: React.CSSProperties = {

@@ -23,7 +23,7 @@
   --color-glass-mid: #ffe5d4; /* Faint Orange Tint */
   --color-glass-dark: #e4572e; /* Coral Red */
 
-  /* Typography */
+  /* Typography - Base Sizes */
   --font-size-display: 3.5rem; /* 56px */
   --font-size-h1: 2.5rem; /* 40px */
   --font-size-h2: 2rem; /* 32px */
@@ -32,6 +32,19 @@
   --font-size-body: 1rem; /* 16px */
   --font-size-body-sm: 0.875rem; /* 14px */
   --font-size-caption: 0.75rem; /* 12px */
+  
+  /* Fluid Typography with clamp() - Mobile to Desktop */
+  --font-size-display-fluid: clamp(1.75rem, 6vw + 0.5rem, 3.5rem); /* 28px - 56px */
+  --font-size-h1-fluid: clamp(1.5rem, 5vw + 0.25rem, 2.5rem); /* 24px - 40px */
+  --font-size-h2-fluid: clamp(1.25rem, 4vw, 2rem); /* 20px - 32px */
+  --font-size-h3-fluid: clamp(0.875rem, 3vw, 1.5rem); /* 14px - 24px */
+  --font-size-body-lg-fluid: clamp(0.875rem, 2.5vw, 1.125rem); /* 14px - 18px */
+  --font-size-body-fluid: clamp(0.875rem, 2vw, 1rem); /* 14px - 16px */
+  
+  /* Row Titles (Netflix-style) */
+  --font-size-row-title: clamp(0.875rem, 4vw, 1.125rem); /* 14px - 18px */
+  --font-size-row-title-mobile: 0.875rem; /* 14px fixed on mobile */
+  --font-size-row-title-desktop: 1.125rem; /* 18px fixed on desktop */
 
   --font-weight-display: 700;
   --font-weight-h1: 700;
@@ -49,6 +62,9 @@
   --line-height-caption: 1.4;
 
   --letter-spacing-button: 0.02em; /* Reduced from 0.05em for premium feel */
+  --letter-spacing-display: -0.03em; /* Tight for large headlines */
+  --letter-spacing-display-mobile: -0.01em; /* Slightly looser on mobile */
+  --letter-spacing-button-mobile: 0.03em; /* Reduced for mobile */
 
   /* Spacing Scale (8px base unit) */
   --space-xs: 0.25rem; /* 4px */
@@ -60,6 +76,14 @@
   --space-3xl: 4rem; /* 64px */
   --space-4xl: 6rem; /* 96px */
   --space-5xl: 8rem; /* 128px */
+  
+  /* Mobile-specific spacing (reduced for smaller screens) */
+  --space-mobile-lg: 1rem; /* 16px (reduced from 24px) */
+  --space-mobile-xl: 1.5rem; /* 24px (reduced from 32px) */
+  --space-mobile-2xl: 2rem; /* 32px (reduced from 48px) */
+  --space-mobile-3xl: 2.5rem; /* 40px (reduced from 64px) */
+  --space-mobile-4xl: 3rem; /* 48px (reduced from 96px) */
+  --space-mobile-5xl: 4rem; /* 64px (reduced from 128px) */
 
   /* Border Radius */
   --radius-sm: 8px;
@@ -452,25 +476,92 @@ section {
 }
 
 /**
- * Responsive Typography
+ * Fluid Typography Classes - Use fluid sizing by default
+ */
+.display-fluid {
+  font-size: var(--font-size-display-fluid);
+  font-weight: var(--font-weight-display);
+  line-height: var(--line-height-display);
+  letter-spacing: var(--letter-spacing-display);
+}
+
+.h1-fluid {
+  font-size: var(--font-size-h1-fluid);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-h1);
+  letter-spacing: var(--letter-spacing-h1);
+}
+
+.h2-fluid {
+  font-size: var(--font-size-h2-fluid);
+  font-weight: var(--font-weight-h2);
+  line-height: var(--line-height-h2);
+  letter-spacing: var(--letter-spacing-h2);
+}
+
+.h3-fluid {
+  font-size: var(--font-size-h3-fluid);
+  font-weight: var(--font-weight-h3);
+  line-height: var(--line-height-h3);
+}
+
+.body-lg-fluid {
+  font-size: var(--font-size-body-lg-fluid);
+  line-height: var(--line-height-body-lg);
+}
+
+.body-fluid {
+  font-size: var(--font-size-body-fluid);
+  line-height: var(--line-height-body);
+}
+
+.row-title {
+  font-size: var(--font-size-row-title);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/**
+ * Responsive Typography - Mobile Adjustments
  */
 @media (max-width: 768px) {
+  /* Use fluid typography on mobile */
   .display {
-    font-size: clamp(2rem, 8vw, 3.5rem);
+    font-size: var(--font-size-display-fluid);
+    letter-spacing: var(--letter-spacing-display-mobile);
   }
   
   .h1 {
-    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    font-size: var(--font-size-h1-fluid);
   }
   
   .h2 {
-    font-size: clamp(1.5rem, 5vw, 2rem);
+    font-size: var(--font-size-h2-fluid);
+  }
+  
+  .h3 {
+    font-size: var(--font-size-h3-fluid);
+  }
+  
+  /* Adjust button letter-spacing on mobile */
+  button, .btn-primary, .btn-secondary {
+    letter-spacing: var(--letter-spacing-button-mobile);
   }
 
+  /* Update spacing scale on mobile */
   :root {
-    --space-5xl: 4rem;
-    --space-4xl: 3rem;
-    --space-3xl: 2.5rem;
+    --space-5xl: var(--space-mobile-5xl);
+    --space-4xl: var(--space-mobile-4xl);
+    --space-3xl: var(--space-mobile-3xl);
+    --space-2xl: var(--space-mobile-2xl);
+    --space-xl: var(--space-mobile-xl);
+    --space-lg: var(--space-mobile-lg);
+  }
+  
+  /* Row title on mobile */
+  .row-title {
+    font-size: var(--font-size-row-title-mobile);
   }
 }
 

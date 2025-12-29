@@ -30,7 +30,9 @@ export const designTokens = {
       primary:
         "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
     },
+    // Fluid typography with clamp() for mobile-first responsive design
     fontSize: {
+      // Desktop sizes (base)
       display: "3.5rem", // 56px
       h1: "2.5rem", // 40px
       h2: "2rem", // 32px
@@ -39,6 +41,19 @@ export const designTokens = {
       body: "1rem", // 16px
       bodySm: "0.875rem", // 14px
       caption: "0.75rem", // 12px
+      
+      // Fluid typography with clamp() (mobile to desktop)
+      displayFluid: "clamp(1.75rem, 6vw + 0.5rem, 3.5rem)", // 28px - 56px
+      h1Fluid: "clamp(1.5rem, 5vw + 0.25rem, 2.5rem)", // 24px - 40px
+      h2Fluid: "clamp(1.25rem, 4vw, 2rem)", // 20px - 32px
+      h3Fluid: "clamp(0.875rem, 3vw, 1.5rem)", // 14px - 24px
+      bodyLgFluid: "clamp(0.875rem, 2.5vw, 1.125rem)", // 14px - 18px
+      bodyFluid: "clamp(0.875rem, 2vw, 1rem)", // 14px - 16px
+      
+      // Row titles (Netflix-style)
+      rowTitle: "clamp(0.875rem, 4vw, 1.125rem)", // 14px - 18px
+      rowTitleMobile: "0.875rem", // 14px fixed on mobile
+      rowTitleDesktop: "1.125rem", // 18px fixed on desktop
     },
     fontWeight: {
       display: 700,
@@ -59,11 +74,14 @@ export const designTokens = {
     },
     letterSpacing: {
       display: "-0.02em",
+      displayMobile: "-0.01em", // Slightly tighter on mobile
       button: "0.05em",
+      buttonMobile: "0.03em", // Reduced for mobile
     },
   },
 
   spacing: {
+    // Base spacing (8px unit)
     xs: "0.25rem", // 4px
     sm: "0.5rem", // 8px
     md: "1rem", // 16px
@@ -73,6 +91,30 @@ export const designTokens = {
     "3xl": "4rem", // 64px
     "4xl": "6rem", // 96px
     "5xl": "8rem", // 128px
+    
+    // Mobile-specific spacing (reduced)
+    mobile: {
+      xs: "0.25rem", // 4px
+      sm: "0.5rem", // 8px
+      md: "1rem", // 16px
+      lg: "1rem", // 16px (reduced from 24px)
+      xl: "1.5rem", // 24px (reduced from 32px)
+      "2xl": "2rem", // 32px (reduced from 48px)
+      "3xl": "2.5rem", // 40px (reduced from 64px)
+      "4xl": "3rem", // 48px (reduced from 96px)
+      "5xl": "4rem", // 64px (reduced from 128px)
+    },
+    
+    // Vertical spacing (Z-axis)
+    vertical: {
+      xs: "0.5rem", // 8px
+      sm: "1rem", // 16px
+      md: "1.5rem", // 24px
+      lg: "2rem", // 32px
+      xl: "3rem", // 48px
+      "2xl": "4rem", // 64px
+      "3xl": "6rem", // 96px
+    },
   },
 
   borderRadius: {
