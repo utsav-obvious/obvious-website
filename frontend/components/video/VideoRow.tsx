@@ -252,11 +252,13 @@ export const VideoRow = React.memo<VideoRowProps>(
 
     return (
       <div style={containerStyles}>
-        <div style={{ marginBottom: "var(--z-space-lg)" }}>
-          <Heading2 className="video-row-title" style={titleStyles}>
-            {title}
-          </Heading2>
-        </div>
+        {title && (
+          <div style={{ marginBottom: "var(--z-space-lg)" }}>
+            <Heading2 className="video-row-title" style={titleStyles}>
+              {title}
+            </Heading2>
+          </div>
+        )}
         <div
           ref={scrollContainerRef}
           className="video-row-scroll"

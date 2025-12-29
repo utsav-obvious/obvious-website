@@ -209,14 +209,13 @@ export default function HomePage() {
         minHeight: "100vh",
       }}
     >
-      {/* Hero Section (Netflix-Style) with Featured Videos */}
+      {/* Hero Section (Netflix-Style) with Video Tiles */}
       <Hero
-        valueProposition="AI-powered video creation for brands that convert"
-        credibilityLine="120+ videos delivered for leading brands across Instagram, TikTok, and YouTube"
+        valueProposition="AI-powered {rotate} creation for brands that convert"
+        rotatingTexts={["UGC", "Explainers", "Features", "Repurpose", "Avatar"]}
         backgroundVideo="/videos/0.  Samsung 2-tile.mp4"
         backgroundPoster="/posters/0.  Samsung 2-poster.webp"
         featuredVideos={videoRowsData[0].videos}
-        featuredRowTitle="AI Ads That Convert"
         onFeaturedVideoClick={(video, index) => handleVideoClick(video, 0, index)}
       />
 

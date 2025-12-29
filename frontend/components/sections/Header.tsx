@@ -78,22 +78,22 @@ export const Header = React.memo<HeaderProps>(({ className = "" }) => {
   const navStyles: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: "var(--space-lg)",
   };
 
   const logoStyles: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
-    gap: "var(--space-sm)",
+    gap: "var(--space-md)",
     textDecoration: "none",
     transition: "var(--transition-standard)",
     position: "relative",
-    height: "32px",
+    height: "48px",
+    marginRight: "auto", // Push navigation links to the right
   };
 
   const logoTextStyles: React.CSSProperties = {
-    fontSize: "var(--font-size-h2)",
+    fontSize: "1.5rem", // 24px - Increased from h2
     fontWeight: 700,
     color: "var(--color-text-primary)",
     letterSpacing: "-0.02em",
@@ -166,6 +166,7 @@ export const Header = React.memo<HeaderProps>(({ className = "" }) => {
     position: "relative",
     transition: "var(--transition-standard)",
     zIndex: 1001,
+    marginLeft: "auto", // Keep mobile button on the right
   };
 
   // Mobile menu overlay styles
@@ -218,11 +219,11 @@ export const Header = React.memo<HeaderProps>(({ className = "" }) => {
               <Image
                 src="/logos/indiviual-logo.png"
                 alt="Obvious AI"
-                width={28}
-                height={28}
+                width={44}
+                height={44}
                 style={{
-                  width: "28px",
-                  height: "28px",
+                  width: "44px",
+                  height: "44px",
                   objectFit: "contain",
                 }}
                 priority

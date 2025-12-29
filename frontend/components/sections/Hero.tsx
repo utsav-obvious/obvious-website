@@ -18,18 +18,22 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { Container, Display, BodyLarge, Button } from "@/components/ui";
+import { Container, Display, BodyLarge, Button, RotatingText } from "@/components/ui";
 import { VideoRow, VideoRowVideo } from "@/components/video/VideoRow";
 
 export interface HeroProps {
   /**
-   * One-line value proposition
+   * One-line value proposition (supports {rotate} placeholder for rotating text)
    */
   valueProposition: string;
   /**
-   * One credibility line (logos/metrics)
+   * Array of texts to rotate through (optional, for rotating text effect)
    */
-  credibilityLine: string;
+  rotatingTexts?: string[];
+  /**
+   * One credibility line (logos/metrics) - optional
+   */
+  credibilityLine?: string;
   /**
    * CTA button text
    * @default "View Work"
@@ -60,11 +64,6 @@ export interface HeroProps {
    */
   featuredVideos?: VideoRowVideo[];
   /**
-   * Title for the featured video row
-   * @default "Featured Work"
-   */
-  featuredRowTitle?: string;
-  /**
    * Click handler for featured videos
    */
   onFeaturedVideoClick?: (video: VideoRowVideo, index: number) => void;
@@ -73,6 +72,7 @@ export interface HeroProps {
 export const Hero = React.memo<HeroProps>(
   ({
     valueProposition,
+    rotatingTexts,
     credibilityLine,
     ctaText = "View Work",
     onCTAClick,
@@ -81,7 +81,6 @@ export const Hero = React.memo<HeroProps>(
     backgroundPoster,
     backgroundImage,
     featuredVideos,
-    featuredRowTitle = "Featured Work",
     onFeaturedVideoClick,
   }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -111,10 +110,10 @@ export const Hero = React.memo<HeroProps>(
       if (onCTAClick) {
         onCTAClick();
       } else if (ctaText === "View Work") {
-        // Smooth scroll to featured videos or first video row
-        const featuredRow = document.getElementById("hero-featured-videos");
+        // Smooth scroll to hero featured videos or first video row
+        const heroVideos = document.getElementById("hero-featured-videos");
         const firstRow = document.getElementById("video-rows");
-        const targetElement = featuredRow || firstRow;
+        const targetElement = heroVideos || firstRow;
         if (targetElement) {
           targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -124,7 +123,7 @@ export const Hero = React.memo<HeroProps>(
     const heroStyles: React.CSSProperties = {
       position: "relative",
       width: "100%",
-      minHeight: featuredVideos ? "100vh" : "85vh",
+      minHeight: featuredVideos ? "100vh" : "65vh", // Full height when videos present
       display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
@@ -179,8 +178,8 @@ export const Hero = React.memo<HeroProps>(
       position: "relative",
       zIndex: 3,
       width: "100%",
-      paddingBottom: featuredVideos ? "var(--space-2xl)" : "var(--z-space-3xl)",
-      paddingTop: "var(--z-space-3xl)",
+      paddingBottom: featuredVideos ? "var(--space-md)" : "var(--z-space-2xl)",
+      paddingTop: featuredVideos ? "0" : "var(--z-space-3xl)",
       paddingLeft: "var(--space-2xl)",
       paddingRight: "var(--space-lg)",
     };
@@ -189,7 +188,7 @@ export const Hero = React.memo<HeroProps>(
       position: "relative",
       zIndex: 3,
       width: "100%",
-      paddingBottom: "var(--z-space-2xl)",
+      paddingBottom: "var(--space-xl)",
     };
 
     const contentWrapperStyles: React.CSSProperties = {
@@ -198,14 +197,14 @@ export const Hero = React.memo<HeroProps>(
     };
 
     const valuePropStyles: React.CSSProperties = {
-      marginBottom: "var(--space-xl)",
+      marginBottom: "var(--space-lg)", // Reduced for compact hero
       textShadow: "2px 2px 12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.5)",
       lineHeight: "1.1",
     };
 
     const credibilityStyles: React.CSSProperties = {
       color: "var(--color-text-secondary)",
-      marginBottom: ctaText ? "var(--space-3xl)" : "var(--space-lg)",
+      marginBottom: ctaText ? "var(--space-xl)" : "var(--space-lg)", // Reduced for compact hero
       textShadow: "1px 1px 6px rgba(0, 0, 0, 0.8)",
       fontSize: "var(--font-size-body-lg)",
     };
@@ -260,11 +259,26 @@ export const Hero = React.memo<HeroProps>(
         {/* Gradient Overlay */}
         <div style={gradientOverlayStyles} aria-hidden="true" />
 
-        {/* Content */}
+        {/* Spacer for top area when videos present */}
+        {featuredVideos && <div style={{ flex: 1 }} />}
+
+        {/* Content - Netflix style: left side, bottom */}
         <Container style={contentStyles}>
           <div style={contentWrapperStyles}>
-            <Display style={valuePropStyles}>{valueProposition}</Display>
-            <BodyLarge style={credibilityStyles}>{credibilityLine}</BodyLarge>
+            <Display style={valuePropStyles}>
+              {rotatingTexts && rotatingTexts.length > 0 ? (
+                <>
+                  {valueProposition.split("{rotate}")[0]}
+                  <RotatingText texts={rotatingTexts} interval={2500} />
+                  {valueProposition.split("{rotate}")[1]}
+                </>
+              ) : (
+                valueProposition
+              )}
+            </Display>
+            {credibilityLine && (
+              <BodyLarge style={credibilityStyles}>{credibilityLine}</BodyLarge>
+            )}
             {showCTA && (
               <div style={ctaWrapperStyles}>
                 {ctaLink ? (
@@ -283,14 +297,14 @@ export const Hero = React.memo<HeroProps>(
           </div>
         </Container>
 
-        {/* Featured Video Row */}
+        {/* Featured Video Row - No title */}
         {featuredVideos && featuredVideos.length > 0 && (
           <div id="hero-featured-videos" style={videoRowContainerStyles}>
             <VideoRow
-              title={featuredRowTitle}
+              title=""
               videos={featuredVideos}
-              containerHeight="280px"
-              tileWidth="350px"
+              containerHeight="220px"
+              tileWidth="280px"
               onVideoClick={onFeaturedVideoClick}
             />
           </div>

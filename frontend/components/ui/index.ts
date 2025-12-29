@@ -22,3 +22,6 @@ export {
 export { Container } from "./Container";
 export type { ContainerProps } from "./Container";
 
+export { RotatingText } from "./RotatingText";
+export type { RotatingTextProps } from "./RotatingText";
+
