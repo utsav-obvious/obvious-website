@@ -11,3 +11,6 @@ export type { VideoPlayerProps, VideoPlayerVariants } from "./VideoPlayer";
 export { VideoRow } from "./VideoRow";
 export type { VideoRowProps, VideoRowVideo } from "./VideoRow";
 
+export { default as VideoMetadataComponent } from "./VideoMetadata";
+export type { VideoMetadata, VideoMetadataProps } from "./VideoMetadata";
+

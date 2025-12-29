@@ -25,3 +25,16 @@ export type { ContainerProps } from "./Container";
 export { RotatingText } from "./RotatingText";
 export type { RotatingTextProps } from "./RotatingText";
 
+export { StarRating } from "./StarRating";
+export type { StarRatingProps } from "./StarRating";
+
+export {
+  LightningIcon,
+  RupeeIcon,
+  BuildingIcon,
+  ChartIcon,
+  StarIcon,
+  HalfStarIcon,
+} from "./icons";
+export type { IconProps } from "./icons";
+

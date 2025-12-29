@@ -19,6 +19,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { useTouchDevice, useConnectionAware } from "@/lib/hooks";
+import VideoMetadataComponent, { VideoMetadata } from "./VideoMetadata";
 
 export interface VideoTileProps {
   /**
@@ -52,6 +53,10 @@ export interface VideoTileProps {
    * @default "cover"
    */
   objectFit?: "cover" | "contain";
+  /**
+   * Optional metadata to display below video
+   */
+  metadata?: VideoMetadata;
 }
 
 export const VideoTile = React.memo<VideoTileProps>(
@@ -63,6 +68,7 @@ export const VideoTile = React.memo<VideoTileProps>(
     aspectRatio,
     containerHeight = "200px",
     objectFit = "cover",
+    metadata,
   }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -209,8 +215,9 @@ export const VideoTile = React.memo<VideoTileProps>(
       width: "100%",
       height: containerHeight,
       background: "var(--gradient-glass-card)",
-      borderRadius: "var(--radius-md)",
+      borderRadius: metadata ? "var(--radius-md) var(--radius-md) 0 0" : "var(--radius-md)",
       border: "1px solid rgba(255, 255, 255, 0.08)",
+      borderBottom: metadata ? "none" : "1px solid rgba(255, 255, 255, 0.08)",
       boxShadow: "var(--shadow-soft)",
       overflow: "hidden",
       cursor: onClick ? "pointer" : "default",
@@ -257,25 +264,33 @@ export const VideoTile = React.memo<VideoTileProps>(
 
     return (
       <div
-        ref={containerRef}
-        style={{ ...containerStyles, ...interactionStyles, ...activeStyles }}
-        onMouseEnter={canHover ? handleMouseEnter : undefined}
-        onMouseLeave={canHover ? handleMouseLeave : undefined}
-        onTouchStart={isTouch ? handleTouchStart : undefined}
-        onTouchEnd={isTouch ? handleTouchEnd : undefined}
-        onTouchStartCapture={() => isTouch && setIsActive(true)}
-        onTouchEndCapture={() => isTouch && setIsActive(false)}
-        onClick={onClick}
-        role={onClick ? "button" : undefined}
-        tabIndex={onClick ? 0 : undefined}
-        onKeyDown={(e) => {
-          if (onClick && (e.key === "Enter" || e.key === " ")) {
-            e.preventDefault();
-            onClick();
-          }
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: "100%",
         }}
-        aria-label={title || "Video tile"}
       >
+        {/* Video Tile Container */}
+        <div
+          ref={containerRef}
+          style={{ ...containerStyles, ...interactionStyles, ...activeStyles }}
+          onMouseEnter={canHover ? handleMouseEnter : undefined}
+          onMouseLeave={canHover ? handleMouseLeave : undefined}
+          onTouchStart={isTouch ? handleTouchStart : undefined}
+          onTouchEnd={isTouch ? handleTouchEnd : undefined}
+          onTouchStartCapture={() => isTouch && setIsActive(true)}
+          onTouchEndCapture={() => isTouch && setIsActive(false)}
+          onClick={onClick}
+          role={onClick ? "button" : undefined}
+          tabIndex={onClick ? 0 : undefined}
+          onKeyDown={(e) => {
+            if (onClick && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              onClick();
+            }
+          }}
+          aria-label={title || "Video tile"}
+        >
         {/* Phase 4: Poster Image - Always show as fallback */}
         {(!shouldPlay || hasError) && (
           <div
@@ -409,6 +424,18 @@ export const VideoTile = React.memo<VideoTileProps>(
             transform: scale(1.1);
           }
         `}</style>
+        </div>
+
+        {/* Metadata Component (optional) */}
+        {metadata && (
+          <VideoMetadataComponent
+            tat={metadata.tat}
+            cost={metadata.cost}
+            brand={metadata.brand}
+            brandLogo={metadata.brandLogo}
+            impact={metadata.impact}
+          />
+        )}
       </div>
     );
   }
