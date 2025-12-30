@@ -1,0 +1,19 @@
+{
+  "tiles": [
+    {
+      "videoUrl": "/videos/0.  Samsung 2-tile.mp4",
+      "posterUrl": "/posters/0.  Samsung 2-poster.webp",
+      "title": "Samsung Galaxy Showcase"
+    }
+  ],
+  "casePageVideo": {
+    "videoUrl": "0.++Samsung+2.mp4",
+    "posterUrl": "/posters/0.  Samsung 2-poster.webp",
+    "variants": {
+      "480p": "0.++Samsung+2.mp4",
+      "720p": "0.++Samsung+2.mp4",
+      "1080p": "0.++Samsung+2.mp4"
+    }
+  }
+}
+

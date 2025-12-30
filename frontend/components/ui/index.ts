@@ -17,7 +17,9 @@ export {
   BodyLarge,
   BodySmall,
   Caption,
+  Typography,
 } from "./Typography";
+export type { TypographyProps } from "./Typography";
 
 export { Container } from "./Container";
 export type { ContainerProps } from "./Container";

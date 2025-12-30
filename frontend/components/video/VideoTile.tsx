@@ -19,6 +19,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { useTouchDevice, useConnectionAware } from "@/lib/hooks";
+import { getVideoUrl, getLocalFallback } from "@/lib/utils";
 import VideoMetadataComponent, { VideoMetadata } from "./VideoMetadata";
 
 export interface VideoTileProps {
@@ -78,6 +79,10 @@ export const VideoTile = React.memo<VideoTileProps>(
     const [hasError, setHasError] = useState(false);
     const [shouldPlay, setShouldPlay] = useState(false);
     const [isTapped, setIsTapped] = useState(false);
+    
+    // Video URL with local/CDN fallback
+    const [currentVideoUrl, setCurrentVideoUrl] = useState<string>(() => getVideoUrl(videoUrl));
+    const [hasTriedFallback, setHasTriedFallback] = useState(false);
     
     // Phase 4: Touch device and connection detection
     const { isTouch, canHover } = useTouchDevice();
@@ -144,8 +149,16 @@ export const VideoTile = React.memo<VideoTileProps>(
       };
 
       const handleError = () => {
-        // Phase 4: Error fallback - show poster
-        console.warn("Video loading error, falling back to poster");
+        // Try local server fallback if CDN video fails
+        if (!hasTriedFallback && currentVideoUrl !== getLocalFallback(videoUrl)) {
+          console.warn("CDN video failed, trying local server fallback...");
+          setHasTriedFallback(true);
+          setCurrentVideoUrl(getLocalFallback(videoUrl));
+          return;
+        }
+        
+        // Phase 4: Error fallback - show poster (after local fallback attempt)
+        console.warn("Video loading error (both CDN and local failed), falling back to poster");
         setHasError(true);
         setIsLoading(false);
         setShouldPlay(false);
@@ -320,7 +333,7 @@ export const VideoTile = React.memo<VideoTileProps>(
         {isInViewport && !hasError && (
           <video
             ref={videoRef}
-            src={videoUrl}
+            src={currentVideoUrl}
             muted
             loop
             playsInline

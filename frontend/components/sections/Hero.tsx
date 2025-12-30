@@ -151,10 +151,12 @@ export const Hero = React.memo<HeroProps>(
       position: "relative",
       width: "100%",
       minHeight: getHeroHeight(),
-      // Add extra min-height for mobile when videos are present
+      // Mobile: Fit hero content + 2x2 grid in one viewport
       ...(isMounted && isMobile && featuredVideos && {
-        minHeight: "100vh",
-        paddingTop: "var(--space-3xl)", // Add top padding for better spacing
+        minHeight: "100vh", // Force viewport height
+        maxHeight: "100vh", // Prevent overflow
+        paddingTop: "var(--space-xl)", // 32px - Enough to show background video
+        paddingBottom: "var(--space-sm)", // 8px - Minimal bottom padding
       }),
       display: "flex",
       flexDirection: "column",
@@ -223,7 +225,7 @@ export const Hero = React.memo<HeroProps>(
       }
       if (isMobile) {
         return {
-          paddingBottom: featuredVideos ? "var(--space-xl)" : "var(--space-mobile-2xl)", // Increased spacing before video grid
+          paddingBottom: featuredVideos ? "var(--space-sm)" : "var(--space-mobile-2xl)", // Minimal spacing before video grid (8px)
           paddingTop: featuredVideos ? "0" : "var(--space-mobile-3xl)",
           paddingLeft: "var(--space-md)",
           paddingRight: "var(--space-md)",
@@ -256,7 +258,11 @@ export const Hero = React.memo<HeroProps>(
       position: "relative",
       zIndex: 3,
       width: "100%",
-      paddingBottom: "var(--space-xl)",
+      // Mobile: Fixed flex-basis with responsive bottom padding to anchor grid
+      flex: isMounted && isMobile ? "0 0 auto" : "initial",
+      paddingBottom: isMounted && isMobile 
+        ? "clamp(60px, 12vh, 100px)" // Responsive: 60px-100px based on viewport height
+        : "var(--space-xl)",
     };
 
     const contentWrapperStyles: React.CSSProperties = {
@@ -268,7 +274,11 @@ export const Hero = React.memo<HeroProps>(
     // Uses CSS variables for automatic scaling
     // Use isMounted to prevent hydration mismatch
     const valuePropStyles: React.CSSProperties = {
-      marginBottom: (isMounted && isMobile) ? "var(--space-md)" : "var(--space-lg)",
+      marginBottom: (isMounted && isMobile && featuredVideos) 
+        ? "var(--space-sm)" // Reduced to 8px when videos present to save space
+        : (isMounted && isMobile) 
+          ? "var(--space-md)" 
+          : "var(--space-lg)",
       textShadow: (isMounted && isMobile)
         ? "2px 2px 16px rgba(0, 0, 0, 0.95), 0 0 40px rgba(0, 0, 0, 0.7)" // Stronger shadow on mobile
         : "2px 2px 12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.5)",
@@ -281,9 +291,11 @@ export const Hero = React.memo<HeroProps>(
 
     const credibilityStyles: React.CSSProperties = {
       color: "var(--color-text-secondary)",
-      marginBottom: ctaText 
-        ? ((isMounted && isMobile) ? "var(--space-lg)" : "var(--space-xl)") 
-        : ((isMounted && isMobile) ? "var(--space-md)" : "var(--space-lg)"),
+      marginBottom: (isMounted && isMobile && featuredVideos)
+        ? "0" // No bottom margin when videos present - spacing handled by content padding
+        : ctaText 
+          ? ((isMounted && isMobile) ? "var(--space-lg)" : "var(--space-xl)") 
+          : ((isMounted && isMobile) ? "var(--space-md)" : "var(--space-lg)"),
       textShadow: "1px 1px 6px rgba(0, 0, 0, 0.8)",
       fontSize: (isMounted && isMobile) ? "var(--font-size-body)" : "var(--font-size-body-lg)",
     };
@@ -381,32 +393,131 @@ export const Hero = React.memo<HeroProps>(
         {featuredVideos && featuredVideos.length > 0 && (
           <div id="hero-featured-videos" style={videoRowContainerStyles}>
             {isMounted && isMobile ? (
-              // Mobile: 2x2 Grid Layout
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '16px', // Increased from 12px for better visual separation
-                padding: responsiveTileSize.padding,
-                maxWidth: '100%',
-              }}>
-                {featuredVideos.slice(0, 4).map((video, index) => (
-                  <div
-                    key={video.id || index}
-                    style={{
+              // Mobile: Show first 4+ videos (9:16) in horizontally scrollable row, other videos in 2-column grid below
+              (() => {
+                const topRowVideos = featuredVideos.slice(0, 4); // First 4 videos for top row (9:16)
+                const otherVideos = featuredVideos.slice(4, 6); // Next 2 videos for bottom row (16:9)
+                
+                // Show top row with 9:16 videos (horizontally scrollable) and bottom row with 16:9 videos
+                if (topRowVideos.length > 0) {
+                  return (
+                    <div style={{
                       width: '100%',
-                      aspectRatio: '16/9',
-                      overflow: 'hidden',
-                      borderRadius: 'var(--radius-md)',
-                    }}
-                  >
-                    <VideoTile
-                      {...video}
-                      containerHeight="100%"
-                      onClick={() => onFeaturedVideoClick?.(video, index)}
-                    />
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
+                      padding: '0 12px',
+                      maxWidth: '100%',
+                      boxSizing: 'border-box',
+                    }}>
+                      {/* Top Row: 4+ videos (9:16) - Horizontally scrollable */}
+                      <div style={{
+                        display: 'flex',
+                        overflowX: 'auto',
+                        overflowY: 'hidden',
+                        scrollSnapType: 'x mandatory',
+                        scrollBehavior: 'smooth',
+                        gap: '10px',
+                        paddingTop: '8px',
+                        paddingBottom: '8px',
+                        scrollbarWidth: 'none', // Hide scrollbar on Firefox
+                        WebkitOverflowScrolling: 'touch',
+                        msOverflowStyle: 'none', // Hide scrollbar on IE/Edge
+                      }}>
+                        <style>{`
+                          div::-webkit-scrollbar {
+                            display: none; /* Hide scrollbar on Chrome/Safari */
+                          }
+                        `}</style>
+                        {topRowVideos.map((video, index) => (
+                          <div
+                            key={video.id || index}
+                            style={{
+                              flex: '0 0 auto',
+                              width: 'calc((100vw - 48px) * 0.35)', // 35% of viewport width minus padding
+                              minWidth: '120px', // Minimum width for very small screens
+                              maxWidth: '160px', // Maximum width to keep cards compact
+                              aspectRatio: '9/16', // 9:16 portrait format
+                              overflow: 'hidden',
+                              borderRadius: 'var(--radius-md)',
+                              scrollSnapAlign: 'start',
+                            }}
+                          >
+                            <VideoTile
+                              {...video}
+                              containerHeight="100%"
+                              aspectRatio="9:16"
+                              onClick={() => onFeaturedVideoClick?.(video, index)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {/* Bottom Row: 2 other videos (16:9) side by side */}
+                      {otherVideos.length > 0 && (
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: '1fr 1fr',
+                          gap: '10px',
+                          width: '100%',
+                        }}>
+                          {otherVideos.map((video, index) => (
+                            <div
+                              key={video.id || index + 4}
+                              style={{
+                                width: '100%',
+                                aspectRatio: '16/9',
+                                overflow: 'hidden',
+                                borderRadius: 'var(--radius-md)',
+                              }}
+                            >
+                              <VideoTile
+                                {...video}
+                                containerHeight="100%"
+                                onClick={() => onFeaturedVideoClick?.(video, index + 4)}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+                
+                // Default: 2x2 Grid Layout (4 videos, 16:9)
+                return (
+                  <div style={{
+                    width: '100%',
+                  }}>
+                    <div style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: '10px', // Slightly reduced gap to 10px for more space
+                      padding: '0 12px', // Horizontal padding only
+                      maxWidth: '100%',
+                      boxSizing: 'border-box',
+                    }}>
+                      {featuredVideos.slice(0, 4).map((video, index) => (
+                        <div
+                          key={video.id || index}
+                          style={{
+                            width: '100%',
+                            aspectRatio: '16/9',
+                            overflow: 'hidden',
+                            borderRadius: 'var(--radius-md)',
+                          }}
+                        >
+                          <VideoTile
+                            {...video}
+                            containerHeight="100%"
+                            onClick={() => onFeaturedVideoClick?.(video, index)}
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                ))}
-              </div>
+                );
+              })()
             ) : (
               // Desktop: Horizontal Scroll (SSR default)
               <VideoRow

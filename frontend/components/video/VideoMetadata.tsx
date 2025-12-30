@@ -16,6 +16,8 @@
  * />
  */
 
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import { LightningIcon, RupeeIcon, BuildingIcon, ChartIcon } from "@/components/ui/icons";

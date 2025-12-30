@@ -32,3 +32,17 @@ export {
 // Scroll animation (existing)
 export * from './useScrollAnimation';
 
+// Video URL utilities
+export {
+  isDevelopment,
+  localPathToCDN,
+  cdnToLocalPath,
+  getVideoUrl,
+  getLocalFallback,
+  getCDNFallback, // Deprecated, use getLocalFallback
+  processVideoVariants,
+} from './videoUrl';
+
+// Case study utilities - DO NOT EXPORT (uses fs, only for server components)
+// Import directly from './caseStudy' in server components only
+

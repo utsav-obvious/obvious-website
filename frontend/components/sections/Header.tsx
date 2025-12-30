@@ -57,43 +57,41 @@ export const Header = React.memo<HeaderProps>(({ className = "" }) => {
   }, [isMobileMenuOpen]);
 
   const headerStyles: React.CSSProperties = {
-    position: "sticky",
-    top: 0,
+    position: "relative", // Changed from sticky - header scrolls with page
     zIndex: 1000,
     background: isScrolled
       ? "var(--gradient-glass-card)"
-      : "transparent",
-    backdropFilter: isScrolled ? "blur(20px) saturate(180%)" : "none",
+      : "rgba(11, 11, 11, 0.95)", // More opaque for Safari (95% instead of 85%)
     borderBottom: isScrolled
       ? "1px solid rgba(228, 87, 46, 0.2)"
-      : "none",
+      : "1px solid rgba(228, 87, 46, 0.1)",
     transition: "all var(--transition-standard)",
-    paddingTop: "var(--space-md)",
-    paddingBottom: "var(--space-md)",
+    paddingTop: "var(--space-sm)", // Reduced from --space-md (8px instead of 16px)
+    paddingBottom: "var(--space-sm)", // Reduced from --space-md (8px instead of 16px)
     boxShadow: isScrolled 
       ? "var(--shadow-soft), 0 4px 20px rgba(228, 87, 46, 0.08)" 
-      : "none",
+      : "0 2px 8px rgba(0, 0, 0, 0.2)",
   };
 
   const navStyles: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
-    gap: "var(--space-lg)",
+    gap: "var(--space-md)", // Reduced from --space-lg (16px instead of 24px)
   };
 
   const logoStyles: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
-    gap: "var(--space-md)",
+    gap: "var(--space-sm)", // Reduced gap (8px instead of 16px)
     textDecoration: "none",
     transition: "var(--transition-standard)",
     position: "relative",
-    height: "48px",
+    height: "40px", // Reduced from 48px
     marginRight: "auto", // Push navigation links to the right
   };
 
   const logoTextStyles: React.CSSProperties = {
-    fontSize: "1.5rem", // 24px - Increased from h2
+    fontSize: "1.25rem", // 20px - Reduced for narrower header
     fontWeight: 700,
     color: "var(--color-text-primary)",
     letterSpacing: "-0.02em",
@@ -104,7 +102,7 @@ export const Header = React.memo<HeaderProps>(({ className = "" }) => {
   const navLinksStyles: React.CSSProperties = {
     display: "flex",
     alignItems: "center",
-    gap: "var(--space-xl)",
+    gap: "var(--space-lg)", // Reduced from --space-xl (24px instead of 32px)
     listStyle: "none",
     margin: 0,
     padding: 0,
@@ -211,7 +209,7 @@ export const Header = React.memo<HeaderProps>(({ className = "" }) => {
   return (
     <>
       <style>{navLinkHoverStyles}</style>
-      <header style={headerStyles} className={className}>
+      <header style={headerStyles} className={`site-header ${className} ${isScrolled ? 'scrolled' : ''}`}>
         <Container>
           <nav style={navStyles}>
             {/* Logo */}
@@ -219,11 +217,11 @@ export const Header = React.memo<HeaderProps>(({ className = "" }) => {
               <Image
                 src="/logos/indiviual-logo.png"
                 alt="Obvious AI"
-                width={44}
-                height={44}
+                width={36}
+                height={36}
                 style={{
-                  width: "44px",
-                  height: "44px",
+                  width: "36px",
+                  height: "36px",
                   objectFit: "contain",
                 }}
                 priority

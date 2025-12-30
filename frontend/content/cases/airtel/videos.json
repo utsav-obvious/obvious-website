@@ -1,0 +1,19 @@
+{
+  "tiles": [
+    {
+      "videoUrl": "/videos/17. Airtel x Obvious-tile.mp4",
+      "posterUrl": "/posters/17. Airtel x Obvious-poster.webp",
+      "title": "Airtel UGC Campaign"
+    }
+  ],
+  "casePageVideo": {
+    "videoUrl": "17.++Airtel+x+Obvious.mp4",
+    "posterUrl": "/posters/17. Airtel x Obvious-poster.webp",
+    "variants": {
+      "480p": "17.++Airtel+x+Obvious.mp4",
+      "720p": "17.++Airtel+x+Obvious.mp4",
+      "1080p": "17.++Airtel+x+Obvious.mp4"
+    }
+  }
+}
+

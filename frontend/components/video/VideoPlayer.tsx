@@ -20,6 +20,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { getVideoUrl, getLocalFallback, processVideoVariants } from "@/lib/utils";
 
 export interface VideoPlayerVariants {
   "480p"?: string;
@@ -104,17 +105,21 @@ export const VideoPlayer = React.memo<VideoPlayerProps>(
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
     const [showPoster, setShowPoster] = useState(true);
-    const [currentSrc, setCurrentSrc] = useState<string>(videoUrl);
+    const [currentSrc, setCurrentSrc] = useState<string>(() => getVideoUrl(videoUrl));
+    const [hasTriedFallback, setHasTriedFallback] = useState(false);
+    
+    // Process variants with local/CDN fallback
+    const processedVariants = processVideoVariants(variants);
 
     // Select initial quality based on connection
     useEffect(() => {
-      if (variants) {
+      if (processedVariants) {
         const quality = getConnectionQuality();
         setCurrentQuality(quality);
-        const qualityUrl = variants[quality] || videoUrl;
+        const qualityUrl = processedVariants[quality] || getVideoUrl(videoUrl);
         setCurrentSrc(qualityUrl);
       }
-    }, [variants, videoUrl]);
+    }, [processedVariants, videoUrl]);
 
     // Handle video loading
     useEffect(() => {
@@ -137,12 +142,21 @@ export const VideoPlayer = React.memo<VideoPlayerProps>(
       };
 
       const handleError = () => {
+        // Try local server fallback if CDN video fails
+        if (!hasTriedFallback && currentSrc !== getLocalFallback(videoUrl)) {
+          console.warn("CDN video failed, trying local server fallback...");
+          setHasTriedFallback(true);
+          setCurrentSrc(getLocalFallback(videoUrl));
+          return;
+        }
+        
         setHasError(true);
         setIsLoading(false);
         setShowPoster(true);
         // Fallback to main videoUrl if variant fails
-        if (currentSrc !== videoUrl) {
-          setCurrentSrc(videoUrl);
+        const mainUrl = getVideoUrl(videoUrl);
+        if (currentSrc !== mainUrl && !hasTriedFallback) {
+          setCurrentSrc(mainUrl);
         }
       };
 
@@ -174,7 +188,7 @@ export const VideoPlayer = React.memo<VideoPlayerProps>(
 
     // Progressive quality upgrade (start with lower quality, upgrade if connection allows)
     useEffect(() => {
-      if (!variants || currentQuality === "1080p") return;
+      if (!processedVariants || currentQuality === "1080p") return;
 
       const video = videoRef.current;
       if (!video || video.readyState < 2) return; // Wait for video to be loaded enough
@@ -182,9 +196,9 @@ export const VideoPlayer = React.memo<VideoPlayerProps>(
       // Upgrade quality after initial load if connection is good
       const upgradeQuality = () => {
         const connectionQuality = getConnectionQuality();
-        if (connectionQuality !== currentQuality && variants[connectionQuality]) {
+        if (connectionQuality !== currentQuality && processedVariants[connectionQuality]) {
           setCurrentQuality(connectionQuality);
-          setCurrentSrc(variants[connectionQuality]);
+          setCurrentSrc(processedVariants[connectionQuality]!);
         }
       };
 
@@ -192,7 +206,7 @@ export const VideoPlayer = React.memo<VideoPlayerProps>(
       const timeout = setTimeout(upgradeQuality, 2000);
 
       return () => clearTimeout(timeout);
-    }, [variants, currentQuality]);
+    }, [processedVariants, currentQuality]);
 
     const containerStyles: React.CSSProperties = {
       position: "relative",
@@ -222,6 +236,9 @@ export const VideoPlayer = React.memo<VideoPlayerProps>(
           poster={showPoster ? posterUrl : undefined}
           controls={controls}
           preload="metadata"
+          muted={autoplay}
+          autoPlay={autoplay}
+          playsInline
           style={videoStyles}
           aria-label={title || "Video player"}
         />

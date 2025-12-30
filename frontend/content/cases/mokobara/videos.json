@@ -1,0 +1,19 @@
+{
+  "tiles": [
+    {
+      "videoUrl": "/videos/0.1 Mokobara x Obvious-tile.mp4",
+      "posterUrl": "/posters/0.1 Mokobara x Obvious-poster.webp",
+      "title": "Mokobara Travel Lifestyle"
+    }
+  ],
+  "casePageVideo": {
+    "videoUrl": "0.1+Mokobara+x+Obvious.mp4",
+    "posterUrl": "/posters/0.1 Mokobara x Obvious-poster.webp",
+    "variants": {
+      "480p": "0.1+Mokobara+x+Obvious.mp4",
+      "720p": "0.1+Mokobara+x+Obvious.mp4",
+      "1080p": "0.1+Mokobara+x+Obvious.mp4"
+    }
+  }
+}
+

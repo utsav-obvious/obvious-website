@@ -75,9 +75,8 @@ export const VideoRow = React.memo<VideoRowProps>(
     onVideoClick,
   }) => {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
-    const [isScrolling, setIsScrolling] = useState(false);
-    const [showLeftArrow, setShowLeftArrow] = useState(false);
-    const [showRightArrow, setShowRightArrow] = useState(true);
+    const [showLeftFade, setShowLeftFade] = useState(false);
+    const [showRightFade, setShowRightFade] = useState(true);
     const [isMounted, setIsMounted] = useState(false); // For SSR safety
     
     // Responsive hooks
@@ -130,39 +129,38 @@ export const VideoRow = React.memo<VideoRowProps>(
       };
     }, [isMounted, isMobile, isTablet, width, tileWidth, containerHeight, gap, padding]);
 
-    // Check scroll position to show/hide arrows
-    const updateArrowVisibility = () => {
+    // Check scroll position to show/hide fade indicators
+    const updateFadeVisibility = () => {
       const container = scrollContainerRef.current;
       if (!container) return;
 
       const { scrollLeft, scrollWidth, clientWidth } = container;
-      setShowLeftArrow(scrollLeft > 10);
-      setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
+      setShowLeftFade(scrollLeft > 10);
+      setShowRightFade(scrollLeft < scrollWidth - clientWidth - 10);
     };
 
-    // Initial arrow visibility
+    // Initial fade visibility and scroll listeners
     useEffect(() => {
-      updateArrowVisibility();
+      updateFadeVisibility();
       const container = scrollContainerRef.current;
       if (container) {
-        container.addEventListener("scroll", updateArrowVisibility);
+        container.addEventListener("scroll", updateFadeVisibility);
         // Check on resize
-        window.addEventListener("resize", updateArrowVisibility);
+        window.addEventListener("resize", updateFadeVisibility);
       }
       return () => {
         if (container) {
-          container.removeEventListener("scroll", updateArrowVisibility);
+          container.removeEventListener("scroll", updateFadeVisibility);
         }
-        window.removeEventListener("resize", updateArrowVisibility);
+        window.removeEventListener("resize", updateFadeVisibility);
       };
     }, [videos]);
 
-    // Scroll handlers
+    // Scroll handlers for keyboard navigation
     const scroll = (direction: "left" | "right") => {
       const container = scrollContainerRef.current;
       if (!container) return;
 
-      setIsScrolling(true);
       const scrollAmount = container.clientWidth * 0.75;
       const targetScroll =
         direction === "left"
@@ -173,8 +171,6 @@ export const VideoRow = React.memo<VideoRowProps>(
         left: targetScroll,
         behavior: "smooth",
       });
-
-      setTimeout(() => setIsScrolling(false), 500);
     };
 
     // Keyboard navigation
@@ -234,8 +230,11 @@ export const VideoRow = React.memo<VideoRowProps>(
       cursor: "default",
     };
 
+    const scrollContainerWrapperStyles: React.CSSProperties = {
+      position: "relative", // Wrapper for absolute positioning of fade indicators
+    };
+
     const scrollContainerStyles: React.CSSProperties = {
-      position: "relative",
       display: "flex",
       overflowX: "auto",
       overflowY: "hidden",
@@ -243,7 +242,7 @@ export const VideoRow = React.memo<VideoRowProps>(
       scrollBehavior: "smooth",
       gap: responsiveTileSize.gap,
       paddingLeft: responsiveTileSize.padding,
-      paddingRight: responsiveTileSize.padding,
+      paddingRight: isMounted && isMobile ? "10vw" : "5vw", // Reduced padding to show peek of next tile
       paddingTop: isMounted && isMobile 
         ? "var(--space-mobile-sm)" 
         : "var(--space-sm)",
@@ -261,36 +260,17 @@ export const VideoRow = React.memo<VideoRowProps>(
       scrollSnapAlign: "start",
     };
 
-    const arrowButtonStyles: React.CSSProperties = {
+    const fadeIndicatorStyles: React.CSSProperties = {
       position: "absolute",
-      top: "50%",
-      transform: "translateY(-50%)",
-      zIndex: 10,
-      width: isMounted && isMobile ? "36px" : "48px",
-      height: isMounted && isMobile ? "36px" : "48px",
-      borderRadius: "50%",
-      backgroundColor: "rgba(11, 11, 11, 0.9)",
-      backdropFilter: "blur(10px)",
-      border: "2px solid var(--color-accent-primary)",
-      color: "var(--color-text-primary)",
-      display: (isMounted && isTouch) ? "none" : "flex", // Hide arrows on touch devices
-      alignItems: "center",
-      justifyContent: "center",
-      cursor: "pointer",
-      transition: "var(--transition-standard)",
-      opacity: isScrolling ? 0.5 : 1,
-      fontSize: isMounted && isMobile ? "16px" : "20px",
-      fontWeight: 600,
-      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.4)",
+      top: 0,
+      bottom: 0,
+      width: isMounted && isMobile ? "60px" : "100px",
+      pointerEvents: "none",
+      transition: "opacity 0.3s ease",
+      zIndex: 5,
     };
 
-    const arrowHoverStyles = `
-      .video-row-arrow:hover {
-        background: var(--color-accent-primary);
-        transform: translateY(-50%) scale(1.1);
-        box-shadow: 0 6px 20px rgba(228, 87, 46, 0.4);
-      }
-      
+    const titleHoverStyles = `
       .video-row-title {
         position: relative;
         overflow: hidden;
@@ -333,59 +313,56 @@ export const VideoRow = React.memo<VideoRowProps>(
             </Heading2>
           </div>
         )}
-        <div
-          ref={scrollContainerRef}
-          className="video-row-scroll"
-          style={scrollContainerStyles}
-          onScroll={updateArrowVisibility}
-        >
-          {/* Left Arrow */}
-          {showLeftArrow && (
-            <button
-              onClick={() => scroll("left")}
-              className="video-row-arrow"
+        <div style={scrollContainerWrapperStyles}>
+          {/* Left Fade Indicator */}
+          {showLeftFade && !isTouch && (
+            <div
               style={{
-                ...arrowButtonStyles,
-                left: "var(--space-md)",
+                ...fadeIndicatorStyles,
+                left: 0,
+                background: "linear-gradient(to right, rgba(11, 11, 11, 0.95), transparent)",
               }}
-              aria-label="Scroll left"
-            >
-              ←
-            </button>
+              aria-hidden="true"
+            />
           )}
 
-          {/* Video Tiles */}
-          {videos.map((video, index) => (
-            <div key={video.id || index} style={tileContainerStyles}>
-              <VideoTile
-                {...video}
-                containerHeight={responsiveTileSize.height}
-                onClick={() => onVideoClick?.(video, index)}
-              />
-            </div>
-          ))}
+          {/* Scroll Container */}
+          <div
+            ref={scrollContainerRef}
+            className="video-row-scroll"
+            style={scrollContainerStyles}
+            onScroll={updateFadeVisibility}
+          >
+            {/* Video Tiles */}
+            {videos.map((video, index) => (
+              <div key={video.id || index} style={tileContainerStyles}>
+                <VideoTile
+                  {...video}
+                  containerHeight={responsiveTileSize.height}
+                  onClick={() => onVideoClick?.(video, index)}
+                />
+              </div>
+            ))}
+          </div>
 
-          {/* Right Arrow */}
-          {showRightArrow && (
-            <button
-              onClick={() => scroll("right")}
-              className="video-row-arrow"
+          {/* Right Fade Indicator */}
+          {showRightFade && !isTouch && (
+            <div
               style={{
-                ...arrowButtonStyles,
-                right: "var(--space-md)",
+                ...fadeIndicatorStyles,
+                right: 0,
+                background: "linear-gradient(to left, rgba(11, 11, 11, 0.95), transparent)",
               }}
-              aria-label="Scroll right"
-            >
-              →
-            </button>
+              aria-hidden="true"
+            />
           )}
         </div>
 
         {/* Custom Scrollbar Styles */}
         <style>{`
-          ${arrowHoverStyles}
+          ${titleHoverStyles}
           
-          /* Completely hide scrollbar on all devices */
+          /* Completely hide scrollbar on all devices by default */
           .video-row-scroll::-webkit-scrollbar {
             width: 0 !important;
             height: 0 !important;
@@ -396,23 +373,25 @@ export const VideoRow = React.memo<VideoRowProps>(
             -ms-overflow-style: none !important; /* IE and Edge */
           }
           
-          /* Desktop: Show very subtle scrollbar on hover */
+          /* Desktop: Show enhanced scrollbar on hover */
           @media (min-width: 1024px) and (hover: hover) {
             .video-row-scroll:hover::-webkit-scrollbar {
               display: block !important;
-              height: 4px !important;
+              height: 6px !important;
               width: 0 !important;
             }
             .video-row-scroll:hover::-webkit-scrollbar-track {
-              background: rgba(255, 255, 255, 0.03) !important;
-              border-radius: 2px !important;
+              background: rgba(255, 255, 255, 0.05) !important;
+              border-radius: 3px !important;
+              margin: 0 var(--space-lg);
             }
             .video-row-scroll:hover::-webkit-scrollbar-thumb {
-              background: rgba(228, 87, 46, 0.4) !important;
-              border-radius: 2px !important;
+              background: rgba(228, 87, 46, 0.7) !important;
+              border-radius: 3px !important;
+              transition: background 0.2s ease;
             }
             .video-row-scroll:hover::-webkit-scrollbar-thumb:hover {
-              background: rgba(228, 87, 46, 0.6) !important;
+              background: rgba(228, 87, 46, 0.9) !important;
             }
           }
         `}</style>

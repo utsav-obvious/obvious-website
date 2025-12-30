@@ -10,7 +10,7 @@
 
 import React from "react";
 
-interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
+interface BaseTypographyProps extends React.HTMLAttributes<HTMLElement> {
   children: React.ReactNode;
   className?: string;
 }
@@ -18,7 +18,7 @@ interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
 /**
  * Display Text (Hero Headlines)
  */
-export const Display = React.forwardRef<HTMLHeadingElement, TypographyProps>(
+export const Display = React.forwardRef<HTMLHeadingElement, BaseTypographyProps>(
   ({ children, className = "", ...props }, ref) => {
     return (
       <h1
@@ -43,7 +43,7 @@ Display.displayName = "Display";
 /**
  * Heading 1 (Page Titles)
  */
-export const Heading1 = React.forwardRef<HTMLHeadingElement, TypographyProps>(
+export const Heading1 = React.forwardRef<HTMLHeadingElement, BaseTypographyProps>(
   ({ children, className = "", ...props }, ref) => {
     return (
       <h1
@@ -67,7 +67,7 @@ Heading1.displayName = "Heading1";
 /**
  * Heading 2 (Section Headers)
  */
-export const Heading2 = React.forwardRef<HTMLHeadingElement, TypographyProps>(
+export const Heading2 = React.forwardRef<HTMLHeadingElement, BaseTypographyProps>(
   ({ children, className = "", ...props }, ref) => {
     return (
       <h2
@@ -91,7 +91,7 @@ Heading2.displayName = "Heading2";
 /**
  * Heading 3 (Subsection Headers)
  */
-export const Heading3 = React.forwardRef<HTMLHeadingElement, TypographyProps>(
+export const Heading3 = React.forwardRef<HTMLHeadingElement, BaseTypographyProps>(
   ({ children, className = "", ...props }, ref) => {
     return (
       <h3
@@ -115,7 +115,7 @@ Heading3.displayName = "Heading3";
 /**
  * Body Text (Default)
  */
-export const Body = React.forwardRef<HTMLParagraphElement, TypographyProps>(
+export const Body = React.forwardRef<HTMLParagraphElement, BaseTypographyProps>(
   ({ children, className = "", ...props }, ref) => {
     return (
       <p
@@ -139,7 +139,7 @@ Body.displayName = "Body";
 /**
  * Body Large
  */
-export const BodyLarge = React.forwardRef<HTMLParagraphElement, TypographyProps>(
+export const BodyLarge = React.forwardRef<HTMLParagraphElement, BaseTypographyProps>(
   ({ children, className = "", ...props }, ref) => {
     return (
       <p
@@ -163,7 +163,7 @@ BodyLarge.displayName = "BodyLarge";
 /**
  * Body Small
  */
-export const BodySmall = React.forwardRef<HTMLParagraphElement, TypographyProps & { secondary?: boolean }>(
+export const BodySmall = React.forwardRef<HTMLParagraphElement, BaseTypographyProps & { secondary?: boolean }>(
   ({ children, className = "", secondary = false, ...props }, ref) => {
     return (
       <p
@@ -187,7 +187,7 @@ BodySmall.displayName = "BodySmall";
 /**
  * Caption Text
  */
-export const Caption = React.forwardRef<HTMLParagraphElement, TypographyProps & { muted?: boolean }>(
+export const Caption = React.forwardRef<HTMLParagraphElement, BaseTypographyProps & { muted?: boolean }>(
   ({ children, className = "", muted = false, ...props }, ref) => {
     return (
       <p
@@ -207,4 +207,55 @@ export const Caption = React.forwardRef<HTMLParagraphElement, TypographyProps & 
   }
 );
 Caption.displayName = "Caption";
+
+/**
+ * Typography Component with variant prop
+ * Wrapper component that maps variants to specific typography components
+ */
+export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
+  /**
+   * Typography variant
+   */
+  variant?: "display" | "h1" | "h2" | "h3" | "body" | "body-lg" | "body-sm" | "caption";
+  /**
+   * Component children
+   */
+  children: React.ReactNode;
+  /**
+   * Optional className
+   */
+  className?: string;
+}
+
+export const Typography = React.forwardRef<HTMLElement, TypographyProps>(
+  ({ variant = "body", children, className = "", ...props }, ref) => {
+    const commonProps = {
+      ref: ref as any,
+      className,
+      ...props,
+    };
+
+    switch (variant) {
+      case "display":
+        return <Display {...commonProps}>{children}</Display>;
+      case "h1":
+        return <Heading1 {...commonProps}>{children}</Heading1>;
+      case "h2":
+        return <Heading2 {...commonProps}>{children}</Heading2>;
+      case "h3":
+        return <Heading3 {...commonProps}>{children}</Heading3>;
+      case "body-lg":
+        return <BodyLarge {...commonProps}>{children}</BodyLarge>;
+      case "body-sm":
+        return <BodySmall {...commonProps}>{children}</BodySmall>;
+      case "caption":
+        return <Caption {...commonProps}>{children}</Caption>;
+      case "body":
+      default:
+        return <Body {...commonProps}>{children}</Body>;
+    }
+  }
+);
+
+Typography.displayName = "Typography";
 
